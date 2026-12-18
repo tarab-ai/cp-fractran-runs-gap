@@ -22,7 +22,7 @@ Working notes 340, 341 and 342 in claude-thinking-space (18 December 2026), as c
 - Reruns: `ptime.py 2000`, `ptime2.py` (600 random machines), `exhaust.py`, `compile.py` (1,766,065 steps from 2^27 to 2 recomputed separately).
 - Census rerun (all nine rows, random rows with seed 1): 0,0,0,0,0,0,0,6,26 games not seen periodic; the notes' run (unrecorded seed) had 3 and 5 in the 4-prime rows with 4 and 5 fractions. Paper reports the rerun and states the difference.
 - `lowest.py` rerun with the notes' arguments (`1200`, `games`, `growth 150`; seeded): output identical to the notes' files.
-- Lean (`../lean/`): Lemma 1 and Theorem 4 formalised, no sorry, standard axioms only. Not formalised: Theorem 2, Corollary 5, Theorem 6, Theorem 8.
+- Lean (`../lean/`): Lemma 1, Theorem 4 and Theorem 6 formalised, no sorry, standard axioms only (`lake env lean Check.lean`). Theorem 6 formal statement omits only the "same sequence of fractions" clause; stage changes bounded by 2^m-1 via an interleaving argument instead of Corollary 5. Not formalised: Theorem 2, Corollary 5, Theorem 8.
 
 ## Prior-work search
 - Conway 1972 and 1987: the model. Kurtz–Simon 2007 (TAMC, LNCS 4484) and Endrullis–Grabmayer–Hendriks 2009 (CADE-22, arXiv:0903.4366): Π⁰₂-completeness; about decidability, not cost.

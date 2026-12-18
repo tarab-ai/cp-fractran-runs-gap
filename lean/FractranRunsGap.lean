@@ -1,3 +1,9 @@
 import FractranRunsGap.Basic
 import FractranRunsGap.Lemma1
 import FractranRunsGap.Theorem4
+import FractranRunsGap.Exec
+import FractranRunsGap.Template
+import FractranRunsGap.Count
+import FractranRunsGap.Simulate
+import FractranRunsGap.Reduced
+import FractranRunsGap.Gap

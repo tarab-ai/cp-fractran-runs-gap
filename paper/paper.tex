@@ -261,8 +261,8 @@ $S_i\le(1+C)S_{i-1}+x+KR_i$, and by induction
 $S_m\le\sum_{i}(1+C)^{m-i}(x+KR_i)\le(1+C)^{m-1}(mx+KR)$.
 \end{proof}
 
-Lemma~\ref{lem:down} and Theorem~\ref{thm:steps} are machine-checked
-(Section~\ref{sec:checks}).  The only use of lowest terms is the clause ``returns nothing to $p$''; it is exactly
+Lemma~\ref{lem:down} and Theorem~\ref{thm:steps} are machine-checked, as is
+Theorem~\ref{thm:gap} below (Section~\ref{sec:checks}).  The only use of lowest terms is the clause ``returns nothing to $p$''; it is exactly
 what a kept prime removes, and Example~\ref{ex:collatz7} shows that the bound then
 fails.  Long runs do occur late in lowest-terms games, but Theorem~\ref{thm:steps}
 says they are paid for: in the six-fraction game of Example~\ref{ex:mahler} the first
@@ -549,16 +549,20 @@ this paper.
 \end{itemize}
 
 \subsection*{Machine-checked proofs}
-Lemma~\ref{lem:down} and Theorem~\ref{thm:steps} are formalised in Lean~4 with Mathlib
-(directory \texttt{lean/}), with no unproved steps and no axioms beyond Lean's standard
-ones.  The formal statement takes any upper bounds $\Theta$ and $C\ge1$ on the
-exponents, and expresses ``not counting a final endless run of a whole number'' by
-assuming that the run of a whole number in progress at the end has length at most
-$\Theta$, which by Lemma~\ref{lem:down} is the same restriction.  The formal proof of the
-episode inequality is an induction over time on the quantity
-$N_i-C\,N_{<i}-K R_i$ rather than a sum over episodes.  Theorem~\ref{thm:kept},
-Corollary~\ref{cor:long}, Theorem~\ref{thm:gap} and Theorem~\ref{thm:exhaust} are not
-formalised.
+Lemma~\ref{lem:down}, Theorem~\ref{thm:steps} and Theorem~\ref{thm:gap} are formalised
+in Lean~4 with Mathlib (directory \texttt{lean/}), with no unproved steps and no axioms
+beyond Lean's standard ones.  For Theorem~\ref{thm:steps} the formal statement takes any
+upper bounds $\Theta$ and $C\ge1$ on the exponents and excludes a final endless run of a
+whole number by assuming that the run of a whole number in progress at the end has length
+at most $\Theta$ (the same restriction, by Lemma~\ref{lem:down}); the episode inequality is
+proved by induction over time on $N_i-C\,N_{<i}-K R_i$.  The formal Theorem~\ref{thm:gap}
+contains every claim of the theorem except that the fractions of the successive runs form
+the same sequence on a fast class; there $\varepsilon=1/E$ for an integer $E$, and the
+period is $P=(\Theta'!)^{2^m}$ with $\Theta'=1+\sum_{i,p}b_{i,p}$.  Its proof follows the
+stages of the proof above, but bounds the number of stage changes by $2^m-1$ directly
+(between two stage changes by the same fraction there is one by an earlier fraction)
+instead of through Corollary~\ref{cor:long}.  Theorem~\ref{thm:kept},
+Corollary~\ref{cor:long} and Theorem~\ref{thm:exhaust} are not formalised.
 
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
