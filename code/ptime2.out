@@ -1,0 +1,6 @@
+x+1      kept primes: 302 fractions, 141 primes, runs/(T+n+m) <= 8.25 (FRACTRAN order = exhaustive)
+         lowest terms: 862 fractions, 570 primes, exhaustive steps/((T+n+m)*tape bits) <= 1.38; 44 inputs up to 599 bits, all results 2^f(x) exactly; same list in FRACTRAN's own order also correct on 12 small inputs
+3x       kept primes: 276 fractions, 127 primes, runs/(T+n+m) <= 8.25 (FRACTRAN order = exhaustive)
+         lowest terms: 788 fractions, 520 primes, exhaustive steps/((T+n+m)*tape bits) <= 1.30; 44 inputs up to 599 bits, all results 2^f(x) exactly; same list in FRACTRAN's own order also correct on 12 small inputs
+random machines: 600 halting cases (of 3914 tried): both back ends agree with direct simulation; lowest-terms exhaustive steps/((T+n+m)*tape bits) <= 2.24
+FIN

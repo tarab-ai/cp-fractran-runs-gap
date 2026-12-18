@@ -1,0 +1,3 @@
+A: 2962 computations of random lowest-terms games (2-5 primes, 2-8 fractions, entries <= 3, start <= 12, <= 5000 steps):
+   Lemma 1 and Theorem 4 (every prefix) violations: 0; Corollary 5 violations: 0; largest N/bound = 0.4982
+C: 400 random games x 12 classes, x near 10^4, 10^5, 10^6 (run cap 3000): {'fast': 1224, 'slow': 3576, 'between': 0}; games with two slope vectors among fast classes: 0

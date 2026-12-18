@@ -1,0 +1,4 @@
+D: 49/20 9/98 10/21 28 from 49                steps/runs: 1000/894=1.119  10000/9262=1.080  100000/91870=1.088  1000000/912396=1.096; longest run 2; largest exponent now 87552
+D: 45/14 6/35 7/5 147/100 7/3 2205 from 2     steps/runs: 1000/450=2.222  10000/4965=2.014  100000/40519=2.468  1000000/453762=2.204; longest run 151303; largest exponent now 134300
+D: 196/225 9/245 25/28 14 from 2              steps/runs: 1000/974=1.027  10000/9958=1.004  100000/99942=1.001  1000000/999926=1.000; longest run 2; largest exponent now 128970
+D: PRIMEGAME from 2                           steps/runs: 1000/975=1.026  10000/9857=1.015  100000/99247=1.008  1000000/996148=1.004; longest run 89; largest exponent now 51

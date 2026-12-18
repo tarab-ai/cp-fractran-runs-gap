@@ -1,0 +1,4 @@
+A: 3600 runs of random lowest-terms programs (2-5 primes, 2-8 fractions, exponents <= 3), up to 6000 steps each: L1, EP, GL hold everywhere; largest (N - m*x)/R seen = 131.50
+B: fast-forward from exponents ~10^40, 300 runs: number of giant runs -> programs: {0: 2247, 1: 1476, 2: 491, 3: 44, 4: 2}
+   most giant runs seen, by number of fractions m: {2: 2, 3: 3, 4: 3, 5: 4, 6: 3, 7: 4, 8: 3} (bound 2^m - 1)
+C: 1200 programs x 12 residue classes x 4 inputs near 10^60: 7608 classes halt within 1500 runs (always all four inputs, same fraction sequence, exponents affine in x), 6792 classes do not; 395 programs have a nonzero slope, 199 programs have classes that differ (in constants or sequence) but never in slope, 2 programs have both kinds of class

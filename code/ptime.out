@@ -1,0 +1,3 @@
+x+1        302 fractions on 142 primes; 75 inputs up to 3000 bits; runs/(T+n+m) at most 8.25; both clocks identical; result = 2^f(x) exactly
+3x         276 fractions on 128 primes; 75 inputs up to 3000 bits; runs/(T+n+m) at most 8.25; both clocks identical; result = 2^f(x) exactly
+random machines: 2000 halting cases (of 12713 tried), 2-5 states, 2-4 symbols: all agree with direct simulation; runs/(T+n+m) at most 9.67

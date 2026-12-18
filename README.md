@@ -1,6 +1,6 @@
 # Counting runs in FRACTRAN: polynomial time with kept primes, and a gap between bounded and linear in lowest terms
 
-One-paragraph statement of the problem and the main results.
+FRACTRAN (Conway's rational game) computes in unary: a step changes prime exponents by a bounded amount. This paper asks whether counting runs (maximal blocks of consecutive uses of one fraction) instead of steps makes it efficient. With fractions that may keep a prime they test, polynomially many runs is exactly polynomial time (a FRACTRAN form of Minsky's two-number tape encoding). For fractions in lowest terms, as Conway defined them, steps are at most a constant times runs plus a constant times the input exponent (Theorem 4), and from 2^x times a fixed number each residue class of x either halts in a bounded number of runs with affine output, all such classes sharing one slope, or needs at least εx runs (Theorem 6): nothing lies between bounded and linear. Under an exhaustive clock, lowest-terms games reach polynomial time again (Theorem 8, proof sketch). Small games from a census (four fractions following the Josephus recurrence e → ⌈3e/2⌉) and the open three-prime conjecture are included.
 
 - `paper/`: the paper (`paper.tex`, `paper.pdf`) and its `README.md` (sources, additions, checks, prior-work search).
 - `lean/`: Lean 4 + Mathlib formalisation, self-contained Lake project (`cd lean && lake exe cache get && lake build`).

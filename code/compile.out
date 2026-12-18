@@ -1,0 +1,5 @@
+fractions: 23 | every fraction is a ratio of products of 2, 3, 5, 7; no '+1' anywhere
+start 2^6: exponents of the powers of 2 met = Collatz orbit of 6: True  (first few [3, 10, 5, 16, 8, 4, 2, 1])
+start 2^7: exponents of the powers of 2 met = Collatz orbit of 7: True  (first few [22, 11, 34, 17, 52, 26, 13, 40])
+start 2^27: exponents of the powers of 2 met = Collatz orbit of 27: True  (first few [82, 41, 124, 62, 31, 94, 47, 142])
+program 'add 1 and exit' compiles to ['3/5', '2'] -> powers of 2 from 2^3: [4, 5, 6, 7, 8]

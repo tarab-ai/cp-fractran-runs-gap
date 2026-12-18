@@ -1,0 +1,4 @@
+n = 27: 444 steps of the variant for 111 Collatz steps (4.0 per step); matches direct computation: True
+n = 97: 472 steps of the variant for 118 Collatz steps (4.0 per step); matches direct computation: True
+n = 1.845e+19: 1932 steps of the variant for 483 Collatz steps (4.0 per step); matches direct computation: True
+n = 1.000e+60: 6144 steps of the variant for 1536 Collatz steps (4.0 per step); matches direct computation: True

@@ -10,12 +10,17 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Counting runs in FRACTRAN: polynomial time with kept primes, and a gap between bounded and linear in lowest terms}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[Counting runs in FRACTRAN]{Counting runs in FRACTRAN: polynomial time with kept primes, and a gap between bounded and linear in lowest terms}
 \author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
 \address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
 % BEGIN release-stamp (written by scripts/release-paper.sh; do not edit)
@@ -25,18 +30,547 @@
 \begin{document}
 
 \begin{abstract}
+A FRACTRAN program (Conway's ``rational game'') is an ordered list of fractions; a
+step multiplies the current integer by the first fraction that gives an integer.
+Data live in prime exponents, so a step changes them by a bounded amount and every
+computation is unary.  We ask whether the cost can be made polynomial by
+counting \emph{runs}, maximal blocks of consecutive uses of one fraction, instead of
+steps.  If a fraction may keep a prime that it tests (a fraction not in lowest terms),
+the answer is yes: polynomially many runs is exactly polynomial time, under
+FRACTRAN's own order of application and under an ``exhaustive'' clock alike; this is the
+classical encoding of a Turing tape by two numbers, written as fractions.  For
+fractions in lowest terms, as in Conway's definition, the answer under FRACTRAN's own
+order is no, and in a strong form.  We prove that the number of steps is at most a
+constant times the number of runs plus a constant times the input exponent
+(Theorem~\ref{thm:steps}).  We then prove a gap theorem (Theorem~\ref{thm:gap}): for a
+game started at $2^x$ times a fixed number, each residue class of $x$ modulo some
+period either halts after a bounded number of runs, with every final exponent an affine
+function of $x$, or makes at least $\varepsilon x$ runs or never halts; moreover all
+bounded classes of one game share one slope vector.  So nothing lies between bounded
+and linear, and maps such as one Collatz step need linearly many runs on some
+residue class.  Under the exhaustive clock, lowest-terms games again reach
+polynomial time, at the price of one factor of the tape length
+(Theorem~\ref{thm:exhaust}).  We also record small games found by a census, among them
+four fractions on four primes whose behaviour follows the iteration
+$e\mapsto\lceil 3e/2\rceil$ of the Josephus problem, and we state as open the
+conjecture that games on at most three primes are eventually periodic.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
+Conway~\cite{Conway1972} proved that for every computable $f$ there is a map
+$g(n)=a_i n$ for $n\equiv i \pmod P$, with rational $a_i$, such that $2^{f(n)}$ is the
+first power of $2$ reached when $g$ is iterated from $2^n$.  The proof compiles a
+register (Minsky) program into a list of fractions; multiplying by the first fraction
+of the list that gives an integer is the step of $g$.  Fifteen years later this became
+the programming language FRACTRAN~\cite{Conway1987}.  Kurtz and Simon~\cite{KurtzSimon2007}
+and Endrullis, Grabmayer and Hendriks~\cite{EGH2009} sharpened Conway's undecidability
+corollary to $\Pi^0_2$-completeness of the question whether such a map (respectively a
+FRACTRAN program) reaches $1$ (respectively halts) from every start.  Monks~\cite{Monks2002}
+used FRACTRAN to write the $3x+1$ problem itself as a question about a map of Conway's
+form, with no additive constant.
+
+The cost of FRACTRAN is extreme.  A number $n=\prod p_j^{v_j}$ is its exponent vector
+$v$, a step adds a fixed integer vector to $v$, and so moving a register of size $x$
+from one prime to another takes $x$ steps.  In Conway's recipe the Collatz map becomes
+$23$ fractions on the primes $2,3,5,7$ (Section~\ref{sec:examples}); taking $2^{27}$ to
+$2$ through the $111$ Collatz steps of $27$ costs $1{,}766{,}065$ FRACTRAN steps.  The
+question of this paper is whether a different \emph{clock} removes the unary cost while
+keeping the program.
+
+Two changes suggest themselves.  First, count \emph{runs} instead of steps: a run is a
+maximal block of consecutive steps that use the same fraction, and a run can be
+computed by one division with remainder on the exponents.  Second, allow a fraction
+to \emph{keep} a prime it tests, i.e.\ a fraction such as $3\cdot 7/(2\cdot 7)$ that
+is not written in lowest terms and applies only when $7$ divides $n$, without
+removing the $7$.  Table~\ref{tab:summary} gives the answers.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.4\textwidth}p{0.3\textwidth}@{}}
+\toprule
+fractions & FRACTRAN's order, cost $=$ runs & exhaustive clock\\
+\midrule
+may keep a prime & polynomial time (Thm.~\ref{thm:kept}) & polynomial time (Thm.~\ref{thm:kept})\\
+lowest terms & steps $\le c\cdot{}$runs${}+c'x$ (Thm.~\ref{thm:steps}); bounded or $\ge\varepsilon x$ runs (Thm.~\ref{thm:gap}) & polynomial time, one extra factor of tape length (Thm.~\ref{thm:exhaust})\\
+\bottomrule
+\end{tabular}
+\caption{Cost models for FRACTRAN.  The exhaustive clock applies the first applicable
+fraction as often as it stays applicable, without re-examining earlier fractions in
+between; it is a different machine from FRACTRAN.}
+\label{tab:summary}
+\end{table}
+
+\subsection*{What is new and what is not}
+Theorem~\ref{thm:kept}(b) is not new in substance: storing the two halves of a Turing
+tape as two numbers in base $g$ and moving the head by multiplying and dividing by $g$
+is the classical reduction of Turing machines to counter machines
+(Minsky~\cite{Minsky1967}); our contribution there is only the observation that with
+kept primes each such arithmetic operation is a constant number of FRACTRAN runs, under
+both clocks.  Efficiency questions for counter machines have a literature of their own
+(Schroeppel~\cite{Schroeppel1972}, Petersen~\cite{Petersen2015}); they concern machines
+whose counters change by one per step and are not about run counting.
+Theorems~\ref{thm:steps} and~\ref{thm:gap} and the corollary between them are, as far
+as we could find, new.  We searched for statements about run counting, exhaustive
+application, or step-versus-run bounds in FRACTRAN and in Conway-type maps and found
+none; the FRACTRAN busy-beaver project~\cite{bbchallengeFractran} enumerates small
+programs and studies their halting and step counts, which is the nearest work we know
+of, but it does not consider runs.  Theorem~\ref{thm:exhaust} is a variant of
+Theorem~\ref{thm:kept}(b) with a marker-doubling trick that we have not seen elsewhere,
+but we did not search for it separately.
+
+\section{Setting}\label{sec:setting}
+
+Fix primes $p_1=2,p_2,\dots,p_d$ and identify a positive integer with its exponent
+vector $v\in\N^d$.  A \emph{game} is an ordered list of fractions $f_1,\dots,f_m$;
+fraction $i$ is a pair $(b_i,a_i)\in\N^d\times\N^d$, its written denominator and
+numerator.  Fraction $i$ \emph{applies} at $v$ if $v\ge b_i$ coordinatewise; using it
+replaces $v$ by $v-b_i+a_i$.  The fraction is in \emph{lowest terms} if $b_i$ and $a_i$
+have disjoint supports; a prime in both supports is a \emph{kept prime} of $f_i$.
+A fraction with $b_i=0$ is a \emph{whole number}.
+
+\emph{FRACTRAN's order}: at each step use the first fraction that applies; halt if none
+does.  A \emph{run} is a maximal block of consecutive steps using the same fraction.
+\emph{Exhaustive clock}: at each step take the first fraction that applies and use it
+as many times in a row as it keeps applying (one step of this clock), without looking
+at earlier fractions in between; if it would apply for ever, the machine diverges.
+
+We write $\Theta=\max_{i,p} b_{i,p}$, $C=\max_{i,p} a_{i,p}$ and $K=\Theta+C-1$, and
+assume $C\ge 1$ (if $C=0$ every step lowers $\sum_p v_p$, or uses the fraction $1$ for
+ever).  A function $f:\N\to\N$ is \emph{computed} by a game with a start marker
+$\mu\in\N^d$ if from $\mu+x e_1$ the game halts at $f(x)e_1$.  Input size is the
+number $n$ of binary digits of $x$.
+
+\begin{lemma}[long runs go down the list]\label{lem:down}
+For any game (kept primes allowed) under FRACTRAN's order: if a run of fraction $i$ is
+followed by a fraction $j<i$, the run has length at most $\Theta$.
+\end{lemma}
+
+\begin{proof}
+Let the run start at $v$, have length $k$, and put $c=a_i-b_i$.  Fraction $j$ did not
+apply at $v+(k-1)c$ (otherwise it would have been used there) and applies at $v+kc$.
+So there is a prime $p$ with $v_p+(k-1)c_p<b_{j,p}\le v_p+kc_p$.  Hence $c_p\ge 1$, and
+since $v_p\ge 0$ we get $k-1<b_{j,p}\le\Theta$.
+\end{proof}
+
+So a run longer than $\Theta$ ends only because its own fraction stops applying, and
+the next fraction is later in the list.  A run of a whole number has length at most
+$\Theta$ or is endless.  In lowest terms a run of a fraction with $b_i\ne 0$ is finite,
+since each use lowers a prime of $b_i$ that no use of $f_i$ restores.
+
+\section{Kept primes: runs are polynomial time}\label{sec:kept}
+
+\begin{theorem}\label{thm:kept}
+\textup{(a)} For any game, from a vector whose entries have at most $\ell$ binary digits,
+the state after $R$ runs under FRACTRAN's order, or after $R$ steps of the exhaustive
+clock, has entries of at most $\ell+O(R)$ digits and can be computed in time
+polynomial in $\ell+R$.
+
+\textup{(b)} If a one-tape Turing machine computes $f$ in $T$ steps on an $n$-digit input
+with an $m$-digit output, then a game with kept primes computes $f$ in at most
+$8T+9n+8m+20$ runs.  Its runs under FRACTRAN's order and its steps under the exhaustive
+clock are the same sequence.
+\end{theorem}
+
+\begin{proof}
+(a) Consider a run of fraction $i$ and let $c=a_i-b_i$.  If $c_p<0$ for some $p$, the
+run has length $k\le v_p$, so it raises any entry by at most $kC\le C\max_q v_q$; the
+largest entry grows by a factor at most $1+C$, i.e.\ by $O(1)$ digits.  If $c\ge 0$ and
+the fraction applies, it applies for ever: under the exhaustive clock the machine
+diverges (which is detected), and under FRACTRAN's order an earlier fraction cuts in
+within $\Theta$ steps or never (Lemma~\ref{lem:down}).  The length of a run is therefore
+found by at most $\Theta$ single steps, each checking the earlier fractions, followed by
+one division with remainder, since after $\Theta$ steps no earlier fraction can cut in.
+
+(b) Let the tape alphabet be $0,\dots,g-1$ with blank $0$.  Store the tape left of the
+head as a number $L$ in base $g$ (nearest cell as lowest digit), the tape right of the
+head as a number $R$, and keep the scanned symbol in the control state.  Each control
+state has its own prime with exponent $0$ or $1$; it is kept by the loops below.  A
+spare prime $Z$ has exponent $0$ between operations.  Writing $X$ for $L$ or $R$, the two
+operations are
+\begin{itemize}
+\item $X\leftarrow gX+c$: \ $S X\to S Z^g$ (loop), \ $S\to S' Z^c$, \ $S'Z\to S'X$ (loop), \ $S'\to$ next;
+\item $X\leftarrow\lfloor X/g\rfloor$ with a branch on the remainder: \ $SX^g\to SZ$ (loop),
+\ $SX^r\to T_r$ for $r=g-1,\dots,1$, then $S\to T_0$, \ $T_rZ\to T_rX$ (loop), \ $T_r\to$ next$_r$.
+\end{itemize}
+Here ``$A\to B$'' is the fraction $B/A$ as written, so $SX/(SZ^g)$ keeps $S$.  Each
+operation is $4$ runs.  A move to the right pushes the written symbol on $L$ and pops
+$R$, a move to the left is the mirror image, so a machine step costs $8$ runs.  Input:
+the bits of $x$ are popped from the exponent of $2$ and pushed, as digits $1$ and $2$,
+on $R$ ($9$ runs a bit); output is the reverse ($8$ runs a bit), and two final loops
+$SL\to S$, $SR\to S$ clear the tape, so that the game halts at exactly $2^{f(x)}$.
+Within a control state the loop is listed first; fractions of other states need their
+own state prime and do not apply.  So no earlier fraction becomes applicable during a
+loop, and FRACTRAN's order and the exhaustive clock produce the same sequence.
+\end{proof}
+
+Together, $f$ is polynomial-time computable if and only if some game with kept primes
+computes it in a number of runs polynomial in $n$: Turing time $T$ gives $O(T+n+m)$
+runs, and $R$ runs give time polynomial in $n+R$ by part (a) (for instance
+$O(R(n+R))$ on a multitape machine).  Counting runs is essential:
+without it a kept prime does not help, since one step lowers an exponent by at most
+$\Theta$, so $x\mapsto\lfloor x/2\rfloor$ already needs at least $x/(2\Theta)$ steps.
+
+\begin{example}\label{ex:collatz7}
+Seven fractions with kept primes compute one Collatz step $n\mapsto n/2$ or $3n+1$, with
+$n$ in the exponent of a prime $A$, in exactly $4$ runs (equivalently $4$ exhaustive
+steps): halve $A$ into $B$ with the remainder left in $A$ (a loop keeping the state
+prime $S_0$), branch on the remainder, then either $A\leftarrow 6B$ followed by $+4$ (since
+$3n+1=6\cdot\frac{n-1}{2}+4$), or $A\leftarrow B$.  From $n=10^{60}+7$ the game takes
+$6{,}144$ steps for the $1{,}536$ Collatz steps to $1$; from $n=27$, $444$ steps for
+$111$ Collatz steps.
+\end{example}
+
+\section{Lowest terms under FRACTRAN's order}\label{sec:lowest}
+
+From now on every fraction is in lowest terms and the clock is FRACTRAN's order.
+
+\begin{theorem}[steps are paid for by runs]\label{thm:steps}
+Let $x$ be the largest entry of the starting vector.  For the whole computation, or any
+initial part of it, with $N$ steps and $R$ runs, not counting a final endless run of a
+whole number,
+\[
+N\;\le\;(1+C)^{m-1}\,\bigl(K R+m x\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $i$ with $b_i\ne 0$.  An \emph{episode} of $i$ is a maximal interval of times at
+which fraction $i$ applies.  During an episode only fractions $1,\dots,i$ are used.
+
+\emph{Episode inequality.}  Let an episode (or an initial part of one) start at state $u$,
+and let $n_i$ and $n_{<i}$ be its numbers of steps by fraction $i$ and by fractions
+$j<i$.  For every prime $p$ with $b_{i,p}>0$,
+\[ n_i\le u_p+C\,n_{<i}. \]
+Indeed each use of $f_i$ lowers $v_p$ by $b_{i,p}\ge 1$ and, $f_i$ being in lowest terms,
+returns nothing to $p$; each use of an earlier fraction raises $v_p$ by at most $C$; and
+$v_p$ stays $\ge 0$.  If the episode does not start at time $0$, then $f_i$ did not apply
+one step earlier, so some prime $p$ of $b_i$ had exponent at most $\Theta-1$ then and at
+most $\Theta-1+C=K$ at the start of the episode.  Applying the inequality to that $p$
+gives $n_i\le K+C\,n_{<i}$.  For the episode starting at time $0$, $n_i\le x+C\,n_{<i}$.
+
+Each episode in which $f_i$ is used contains a run of $f_i$, and distinct episodes
+contain distinct runs.  Summing over episodes, with $N_j$ and $R_j$ the numbers of steps
+and runs of $f_j$,
+\[ N_i\le x+K R_i+C(N_1+\dots+N_{i-1}). \]
+For a whole number, $N_i\le\Theta R_i\le KR_i$ by Lemma~\ref{lem:down} (a final endless
+run excluded).  With $S_i=N_1+\dots+N_i$ this reads
+$S_i\le(1+C)S_{i-1}+x+KR_i$, and by induction
+$S_m\le\sum_{i}(1+C)^{m-i}(x+KR_i)\le(1+C)^{m-1}(mx+KR)$.
+\end{proof}
+
+The only use of lowest terms is the clause ``returns nothing to $p$''; it is exactly
+what a kept prime removes, and Example~\ref{ex:collatz7} shows that the bound then
+fails.  Long runs do occur late in lowest-terms games, but Theorem~\ref{thm:steps}
+says they are paid for: in the six-fraction game of Example~\ref{ex:mahler} the first
+$10^6$ steps contain a run of $151{,}303$ steps, and still only $2.20$ steps per run.
+
+\begin{corollary}[few long runs]\label{cor:long}
+Put $\lambda_1=K+1$ and $\lambda_i=K+CR\lambda_{i-1}$.  Among the first $R$ runs of a
+computation, fraction $i$ has at most $2^{i-1}$ runs of length at least $\lambda_i$.
+In particular at most $2^m-1$ of the first $R$ runs are longer than
+$(K+1)(CR+1)^{m-1}$.
+\end{corollary}
+
+\begin{proof}
+Let $g_i$ be the number of runs of $f_i$ of length $\ge\lambda_i$ among the first $R$.
+For a whole number, a run longer than $\Theta$ is endless (Lemma~\ref{lem:down}), so
+$g_i\le 1$.  Let $b_i\ne 0$.  Inside one episode of $i$ every run of $f_i$ except the
+last is followed by an earlier fraction, hence has length at most $\Theta<\lambda_i$;
+so each episode holds at most one long run of $f_i$.
+
+Take a long run of $f_i$ in an episode $E$ that does not start at time $0$, and let $E'$
+be the part of $E$ up to the end of that run.  The episode inequality for $E'$ gives
+$\lambda_i\le n_i(E')\le K+C\,n_{<i}(E')$, so $n_{<i}(E')\ge(\lambda_i-K)/C=R\lambda_{i-1}$.
+These earlier steps lie in fewer than $R$ runs, all among the first $R$, so one run of
+some $f_j$, $j<i$, meets $E'$ in at least $\lambda_{i-1}\ge\lambda_j$ steps: it is a long
+run of $f_j$.  Along a single run of $f_j$ the state moves on a line, so the set of times
+at which $f_i$ applies is an interval, and the run meets at most one episode of $i$.
+Hence long runs of $f_i$ in different episodes are assigned distinct long runs of
+earlier fractions, and, counting the episode at time $0$,
+$g_i\le 1+g_1+\dots+g_{i-1}$.  So $g_i\le 2^{i-1}$.  Finally
+$\lambda_i\le(K+1)(CR+1)^{i-1}$ by induction.
+\end{proof}
+
+\begin{theorem}[the gap]\label{thm:gap}
+Let a lowest-terms game be started at $\mu+xe_1$ (that is, at $2^x$ times a fixed
+number).  There are a period $P$, a bound $X$, a number $\varepsilon>0$ and a vector
+$\alpha\in\Q_{\ge 0}^d$ such that every residue class $r$ of $x$ modulo $P$ is of one of
+two kinds, for all $x\ge X$ in the class:
+\begin{itemize}
+\item \emph{fast}: the game halts after a number of runs that does not depend on $x$; the
+fractions of the successive runs form the same sequence for all such $x$ (only the
+lengths of at most $2^m-1$ runs depend on $x$); and the final vector is $\alpha x+\beta_r$
+with $\beta_r\in\Q^d$;
+\item \emph{slow}: the game makes at least $\varepsilon x$ runs, or never halts.
+\end{itemize}
+The slope vector $\alpha$ is the same for all fast classes.
+\end{theorem}
+
+\begin{proof}
+Work on a class $x=Py+r$ and call a state \emph{uniform} if every entry is either a
+constant or $\alpha_p y+\beta_p$ with an integer $\alpha_p>0$; the primes of the second
+kind form the \emph{large} set $B$.  The start is uniform with $B=\{2\}$ (after
+refining nothing).  Given a uniform state, the \emph{reduced game} deletes the primes of
+$B$ from every fraction and starts from the constant entries; it does not depend on $y$.
+It is again a lowest-terms game, with the same or smaller $\Theta$ and $C$.  A fraction
+applies in the real game only if it applies in the reduced game, and the converse holds
+while all large entries are at least $\Theta$.  Since a step lowers an entry by at most
+$\Theta$, the real game uses the same fractions as the reduced game for at least
+$\min_{p\in B}(\alpha_p y+\beta_p)/\Theta-1$ steps.
+
+In the reduced game the fractions with $\operatorname{supp} b_i\subseteq B$ are whole
+numbers.  Let $\rho$ be the first of them, if there is one; it always applies, so no
+fraction after it is ever used.  Whether $\rho$ exists, and which fraction it is,
+depends only on $B$.
+
+\emph{No $\rho$.}  Then the reduced game has no whole numbers, so it either halts or makes
+infinitely many finite runs.  If it halts, after a constant number of steps, the real
+game follows it and halts at the same place for all large $y$ (a fraction applying in
+the real game would apply in the reduced one): the class is fast, the large entries
+have their slopes unchanged and the others are constants.  If it makes infinitely many
+runs, apply Theorem~\ref{thm:steps} to the reduced game, whose start is a constant: its
+first $n$ steps contain at least $(n(1+C)^{-(m-1)}-mx')/K$ runs, $x'$ a constant.  The
+real game follows it for a number of steps linear in $y$, so it makes at least
+$\varepsilon x$ runs: the class is slow.
+
+\emph{$\rho$ exists.}  Then the reduced game never halts; either it makes infinitely many
+finite runs (the class is slow, as above) or after a constant number of steps it enters
+an endless run of $\rho$, i.e.\ reaches a state from which no earlier fraction ever
+applies again along the line traced by $\rho$.  In the real game the same steps are made
+and then $\rho$ runs.  If $b_\rho=0$ the real run is endless as well and the class is slow
+(it never halts).  Otherwise no earlier fraction cuts in, because it would then apply in
+the reduced game, and the run lasts until $\rho$ stops applying, that is for
+$k=\min_{p}\lfloor v_p/b_{\rho,p}\rfloor$ steps, the minimum over $p\in\operatorname{supp}
+b_\rho\subseteq B$.  On a finer class (refine $y$ modulo the $b_{\rho,p}$) $k$ is an
+affine function of $y$ whose slope is $s=\min_p \alpha_p/b_{\rho,p}>0$.  After the run,
+each $p\in\operatorname{supp}b_\rho$ has slope $\alpha_p-s\,b_{\rho,p}\ge 0$, each
+$p\in\operatorname{supp}a_\rho$ has slope $\alpha_p+s\,a_{\rho,p}>0$, and the other
+entries are unchanged.  So the new state is uniform; its large set and its slopes
+depend only on $B$, the old slopes and $\rho$, not on the class.
+
+Call such a run of $\rho$ a \emph{stage change}.  Up to the $J$-th stage change the
+number of runs is a constant on the class, and each stage-change run has length growing
+linearly in $y$.  By Corollary~\ref{cor:long}, for large $y$ at most $2^m-1$ of these runs
+can occur, so each class reaches the case ``no $\rho$'' or becomes slow after at most
+$2^m-1$ stage changes.  Each stage refines the class by a bounded modulus, so a common
+period $P$ and a common bound $X$ exist.
+
+Finally, the sequence of large sets and slope vectors is the same chain for every class,
+and a class can become fast only at the first stage of the chain at which there is no
+$\rho$.  Hence all fast classes end with the same slope vector.  Translating from $y$ back
+to $x=Py+r$ gives $\alpha\in\Q_{\ge0}^d$, and the run count of a fast class is a
+constant.
+\end{proof}
+
+\begin{corollary}[nothing between bounded and linear]\label{cor:gap}
+For a lowest-terms game computing $f$ from $\mu+xe_1$, on each residue class modulo $P$
+either the number of runs is eventually constant and $f(x)=\alpha x+\beta_r$ there, or it
+is at least $\varepsilon x$ for all large $x$ in the class.  The slope $\alpha$ is the same
+on all classes of the first kind.
+\end{corollary}
+
+Consequences in runs, for Conway's own FRACTRAN:
+\begin{itemize}
+\item $f(x)=x$ for even $x$ and $2x$ for odd $x$ needs at least $\varepsilon x$ runs for all
+large $x$ in at least one residue class, since the even and the odd classes cannot share
+a slope.  So does one Collatz step $x\mapsto x/2$ or $3x+1$ (slopes $1/2$ and $3$).
+\item $\lfloor\log_2 x\rfloor$ is not eventually affine on any class, so it needs at least
+$\varepsilon x$ runs on every class; $x^2$ needs at least $c x^2$ runs, already by
+Theorem~\ref{thm:steps}, since $x^2-x$ steps are needed to raise an exponent from $x$ to
+$x^2$ by at most $C$ per step.
+\item By Example~\ref{ex:collatz7} a single kept prime turns the Collatz step into $4$ runs.
+\end{itemize}
+The mechanism behind Theorem~\ref{thm:gap} is that small exponents cannot steer large
+ones: which fraction moves the large exponents is fixed by \emph{which} exponents are
+large.
+
+\section{Lowest terms under the exhaustive clock}\label{sec:exhaust}
+
+\begin{theorem}\label{thm:exhaust}
+A one-tape Turing machine with time $T$, space $S$ and alphabet size $g$, on an $n$-bit
+input with an $m$-bit output, is simulated by a lowest-terms game under the exhaustive
+clock in $O((T+n+m)\,S\log g)$ steps.  Conversely, $R$ steps of the exhaustive clock are
+computable in time polynomial in $\ell+R$, as in Theorem~\ref{thm:kept}(a).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Use the arithmetic of Theorem~\ref{thm:kept}(b), but replace each loop of a control state
+$s$, ``$\mathrm{src}^p\to\mathrm{dst}^q$ while possible'', by two fractions driven by two
+marker primes $M_s,M'_s$:
+\[ M_s\,\mathrm{src}^p\to M_s'^{\,2}\,\mathrm{dst}^q,\qquad M'_s\,\mathrm{src}^p\to M_s^{2}\,\mathrm{dst}^q. \]
+Started with one $M_s$, one exhaustive step of the first fraction turns all copies of
+$M_s$ into twice as many $M'_s$, the next does the reverse, so the number of transfers
+doubles at each step and the loop ends after about $\log_2$ of the count.  A one-off
+prime $Q_s$ handles the exits, $Q_s\,X^r\to P$, and each exit has a pending prime $P$ with
+$P\to Q_tM_t$.  The list is ordered: all loops, all exits, all marker deletions
+($M_s\to1$, $M'_s\to1$), all pending rules.  After a loop ends, its exit fires once; the
+left-over markers are deleted, each kind in one exhaustive step, because nothing listed
+above them applies; only then does the pending rule open the next state.  A register
+holds at most $g^{S}$, so a loop costs $O(S\log g)$ steps, and there are $O(T+n+m)$ loops.
+The converse is the argument of Theorem~\ref{thm:kept}(a), since every exhaustive step of
+a fraction with $b_i\ne0$ in lowest terms is finite and is one division with remainder.
+\end{proof}
+
+The exhaustive clock is what lets the deletions finish before the next state's
+earlier-listed fractions are looked at.  The same list read in FRACTRAN's order is an
+ordinary FRACTRAN program for the same function (checked on small inputs,
+Section~\ref{sec:checks}); it is exponentially slow, as Theorem~\ref{thm:gap} requires.
+The proof above is a sketch: we have not written out the input and output routines in
+full, and the stated bound was checked by program rather than derived line by line.
+
+\section{Small games}\label{sec:examples}
+
+The following games were found by a census of random lowest-terms games on four
+primes (Section~\ref{sec:open}); none was designed.  They illustrate how little is needed
+for unpredictable patterns of use, without any universality.
+
+\begin{example}[four fractions and the Josephus recurrence]\label{ex:josephus}
+The game $49/20$, $9/98$, $10/21$, $28$, started at $49$, meets numbers of the form
+$4\cdot 7^{d}$ with $d=3e$ and
+\[ e=1,2,3,5,8,12,18,27,41,62,93,140,210,315,\dots, \]
+each term being $\lceil 3/2$ of the previous one$\rceil$; we checked this for the first
+$45$ terms ($1.5\cdot10^9$ steps).  This is the sequence of the Josephus problem with
+every third person removed; Odlyzko and Wilf~\cite{OdlyzkoWilf1991} showed that it equals
+$\lfloor K(3/2)^n\rfloor$ for a constant $K=1.6222705\ldots$, and we confirmed this form for
+the first $81$ terms.  Which fraction fires depends on the parities of these terms, and we
+know of no result that predicts them.
+\end{example}
+
+\begin{example}[six fractions]\label{ex:mahler}
+The game $45/14$, $6/35$, $7/5$, $147/100$, $7/3$, $2205$, started at~$2$, meets the
+pure powers $7^{m-12}$ with $m=20$, $30$, $45$, $68$, $102$, $153$, $230$, $345$, \dots, the iterates of
+$m\mapsto\lceil 3m/2\rceil$ (checked for the first $38$ terms, $4\cdot10^8$ steps).  Its
+first $10^6$ steps form $453{,}762$ runs, the longest of length $151{,}303$.  Which
+fractions fire depends on the parities of the iterates.  These are questions about the
+powers of $3/2$ of the kind raised by Mahler~\cite{Mahler1968}, and we know of no result
+that predicts them.
+\end{example}
+
+\begin{example}[Conway's recipe applied to Collatz]\label{ex:conway23}
+Compiling a two-register program for the Collatz map by the recipe of~\cite{Conway1972}
+(one prime per register, two for the state) gives $23$ fractions on $2,3,5,7$ whose
+powers of $2$, started from $2^n$, are $2^{\,n_1},2^{\,n_2},\dots$ for the Collatz orbit
+$n_1,n_2,\dots$ of $n$ (checked for $n=6,7,27$).  From $2^{27}$ to $2$ it takes
+$1{,}766{,}065$ steps.  Monks~\cite{Monks2002} gives a different FRACTRAN formulation of
+the $3x+1$ problem.
+\end{example}
+
+\section{Open questions}\label{sec:open}
+
+\begin{conjecture}[three primes]\label{conj:three}
+Every lowest-terms game on at most three primes, from every start, either halts or has a
+sequence of fractions that is eventually periodic.
+\end{conjecture}
+
+This is open.  Two partial reasons for it: if all primes but one are large, the one small
+exponent is the only control, and every cycle of the resulting one-dimensional map uses
+the same fractions (proved in the main case only); and a fixed priority order cannot pass
+a quantity round a cycle of three primes for ever.  The evidence is a census of small
+games (lowest terms, entries of each vector in $[-M,M]$, $19$ to $35$ starting vectors
+each, up to $400{,}000$ steps, a sequence counted as periodic when its tail has a short
+period):
+
+\begin{center}
+\begin{tabular}{@{}rrrlr@{}}
+\toprule
+primes & fractions & $M$ & games & not seen periodic\\
+\midrule
+2 & 2 & 3 & all $2{,}304$ & 0\\
+2 & 3 & 2 & all $13{,}824$ & 0\\
+2 & 4 & 2 & all $331{,}776$ & 0\\
+3 & 3 & 2 & all $1{,}906{,}624$ & 0\\
+3 & 5 & 3 & $400{,}000$ random & 0\\
+3 & 6 & 2 & $400{,}000$ random & 0\\
+4 & 4 & 2 & $400{,}000$ random & 3\\
+4 & 5 & 2 & $400{,}000$ random & 5\\
+4 & 6 & 2 & $400{,}000$ random & 26\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The totals $48^2$, $24^3$, $24^4$ and $124^3$ are exact counts of the
+search spaces; ``not seen periodic'' is a finite-horizon test, not a proof.  With kept
+primes allowed, one state prime suffices to hold a mode, and the analogous threshold
+would be expected to drop to three primes; we have not checked this.  For comparison,
+Reinhardt~\cite{Reinhardt2008} proved that reachability is decidable for Petri nets with
+one inhibitor arc, a related ``one zero test'' boundary.
+
+Further open questions:
+\begin{itemize}
+\item the fewest primes for Theorem~\ref{thm:kept}(b) (the construction spends one prime
+per control state);
+\item whether the factor $S$ in Theorem~\ref{thm:exhaust} can be removed;
+\item which pairs $(\alpha,\beta)$ occur for functions computable in a bounded number of
+runs in lowest terms (Theorem~\ref{thm:gap} gives the form, not the set).
+\end{itemize}
+
+\section{Computations}\label{sec:checks}
+
+All programs are in \texttt{code/} with their outputs.
+\begin{itemize}
+\item \texttt{check\_theorems.py} (written for this paper, independent of the others):
+Lemma~\ref{lem:down}, Theorem~\ref{thm:steps} at every prefix and
+Corollary~\ref{cor:long} on $2{,}962$ computations of random lowest-terms games
+($2$--$5$ primes, $2$--$8$ fractions, entries $\le3$, up to $5{,}000$ steps): no violation,
+largest ratio of $N$ to the bound $0.498$.  Theorem~\ref{thm:gap} on $400$ random games
+$\times\,12$ classes at $x$ near $10^4,10^5,10^6$, simulated run by run with
+Lemma~\ref{lem:down} used to jump to the end of long runs: $1{,}224$ classes halt with the
+same number of runs and the same fraction sequence at all three scales and exactly affine
+final vectors, $3{,}576$ do not halt within $3{,}000$ runs or need runs growing with $x$,
+none in between, and no game has fast classes with two slope vectors.
+\item \texttt{examples.c}: Examples~\ref{ex:josephus} and~\ref{ex:mahler} and the run
+statistics quoted after Theorem~\ref{thm:steps}.
+\item \texttt{ptime.py}, \texttt{ptime2.py}: the compilers of Theorems~\ref{thm:kept}(b)
+and~\ref{thm:exhaust}, run on $x+1$, $3x$ and random Turing machines with $2$--$5$ states and
+$2$--$4$ symbols ($2{,}000$ and $600$ halting cases; rerun for this paper); every result is exactly $2^{f(x)}$,
+runs never exceed $8T+9n+8m+20$, the two clocks agree for kept primes, and the
+lowest-terms back end needs at most $2.24\,(T+n+m)$ steps per tape bit.
+\item \texttt{lowest.py}: an earlier, separate check of the same statements as
+\texttt{check\_theorems.py}, with larger inputs (exponents near $10^{40}$ and $10^{60}$).
+\item \texttt{exhaust.py}, \texttt{compile.py}: Examples~\ref{ex:collatz7}
+and~\ref{ex:conway23}.  \texttt{census.py}: the table of Section~\ref{sec:open} (its
+outputs are reproduced, not rerun for this draft).
+\end{itemize}
+
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
 operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
-are due to Claude.
+are due to Claude.  The results were first written as working notes (on Conway's 1972
+paper, on FRACTRAN, and on run counting) and reviewed, recomputed and corrected before
+this paper was written.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}\sloppy
+\bibitem{bbchallengeFractran} bbchallenge contributors, \emph{Fractran}, Busy Beaver
+Challenge wiki, \url{https://wiki.bbchallenge.org/wiki/Fractran}, accessed December 2026.
+\bibitem{Conway1972} J.~H.~Conway, Unpredictable iterations, in \emph{Proceedings of the
+1972 Number Theory Conference}, University of Colorado, Boulder, 1972, 49--52.
+\bibitem{Conway1987} J.~H.~Conway, FRACTRAN: a simple universal programming language for
+arithmetic, in T.~M.~Cover and B.~Gopinath (eds.), \emph{Open Problems in Communication
+and Computation}, Springer, 1987, 4--26.
+\bibitem{EGH2009} J.~Endrullis, C.~Grabmayer and D.~Hendriks, Complexity of Fractran and
+productivity, in \emph{Automated Deduction -- CADE-22}, Lecture Notes in Computer Science
+5663, Springer, 2009, doi:10.1007/978-3-642-02959-2\_28; arXiv:0903.4366.
+\bibitem{KurtzSimon2007} S.~A.~Kurtz and J.~Simon, The undecidability of the generalized
+Collatz problem, in \emph{Theory and Applications of Models of Computation (TAMC 2007)},
+Lecture Notes in Computer Science 4484, Springer, 2007, 542--553.
+\bibitem{Mahler1968} K.~Mahler, An unsolved problem on the powers of $3/2$, \emph{J.
+Austral. Math. Soc.} 8 (1968), 313--321.
+\bibitem{Minsky1967} M.~L.~Minsky, \emph{Computation: Finite and Infinite Machines},
+Prentice-Hall, 1967.
+\bibitem{Monks2002} K.~G.~Monks, $3x+1$ minus the $+$, \emph{Discrete Math. Theor. Comput.
+Sci.} 5 (2002), doi:10.46298/dmtcs.297.
+\bibitem{OdlyzkoWilf1991} A.~M.~Odlyzko and H.~S.~Wilf, Functional iteration and the
+Josephus problem, \emph{Glasgow Math. J.} 33 (1991), 235--240.
+\bibitem{Petersen2015} H.~Petersen, Efficient computation by three counter machines,
+arXiv:1501.02212, 2015.
+\bibitem{Reinhardt2008} K.~Reinhardt, Reachability in Petri nets with inhibitor arcs,
+\emph{Electron. Notes Theor. Comput. Sci.} 223 (2008), 239--264,
+doi:10.1016/j.entcs.2008.12.042.
+\bibitem{Schroeppel1972} R.~Schroeppel, A two counter machine cannot calculate $2^N$,
+MIT Artificial Intelligence Laboratory Memo 257, 1972.
 \end{thebibliography}
 
 \end{document}
