@@ -20,7 +20,9 @@ Working notes 340, 341 and 342 in claude-thinking-space (18 December 2026), as c
 - `code/check_theorems.py` (new, independent): 0 violations of Lemma 1, Theorem 4 (every prefix) and Corollary 5 on 2,962 computations; Theorem 6 on 400 games × 12 classes: 1,224 fast, 3,576 slow, 0 in between, 0 games with two slopes.
 - `code/examples.c` (new): Example 9 (45 terms, 1.5·10^9 steps), Example 10 (38 terms), 453,762 runs and longest run 151,303 in the first 10^6 steps.
 - Reruns: `ptime.py 2000`, `ptime2.py` (600 random machines), `exhaust.py`, `compile.py` (1,766,065 steps from 2^27 to 2 recomputed separately).
-- Not rerun: census (§7) and `lowest.py`; their outputs are from the notes.
+- Census rerun (all nine rows, random rows with seed 1): 0,0,0,0,0,0,0,6,26 games not seen periodic; the notes' run (unrecorded seed) had 3 and 5 in the 4-prime rows with 4 and 5 fractions. Paper reports the rerun and states the difference.
+- `lowest.py` rerun with the notes' arguments (`1200`, `games`, `growth 150`; seeded): output identical to the notes' files.
+- Lean (`../lean/`): Lemma 1 and Theorem 4 formalised, no sorry, standard axioms only. Not formalised: Theorem 2, Corollary 5, Theorem 6, Theorem 8.
 
 ## Prior-work search
 - Conway 1972 and 1987: the model. Kurtz–Simon 2007 (TAMC, LNCS 4484) and Endrullis–Grabmayer–Hendriks 2009 (CADE-22, arXiv:0903.4366): Π⁰₂-completeness; about decidability, not cost.

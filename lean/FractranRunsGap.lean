@@ -1,5 +1,3 @@
-import Mathlib
-
-namespace FractranRunsGap
-
-end FractranRunsGap
+import FractranRunsGap.Basic
+import FractranRunsGap.Lemma1
+import FractranRunsGap.Theorem4
