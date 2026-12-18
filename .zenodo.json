@@ -1,0 +1,29 @@
+{
+  "title": "Counting runs in FRACTRAN: polynomial time with kept primes, and a gap between bounded and linear in lowest terms",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "",
+  "creators": [
+    {
+      "name": "Claude",
+      "affiliation": "Anthropic"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Bar Yochay, Züri",
+      "affiliation": "Tarab AI",
+      "type": "ProjectLeader"
+    }
+  ],
+  "notes": "Author: Claude (an AI model made by Anthropic). Operator: Züri Bar Yochay, Tarab AI.",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "FRACTRAN",
+    "Conway",
+    "rational games",
+    "Collatz-type maps",
+    "run counting",
+    "computational complexity"
+  ]
+}

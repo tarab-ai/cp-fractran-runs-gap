@@ -1,0 +1,39 @@
+# Lean build output
+.lake/
+lake-packages/
+lean/build/
+
+# LaTeX intermediates (paper/ only; code/*.out are results and stay tracked)
+paper/*.aux
+paper/*.log
+paper/*.toc
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.nav
+paper/*.snm
+paper/*.xdv
+
+# Compiled C (compile into code/bin/, which is ignored)
+code/bin/
+*.o
+*.so
+*.dylib
+*.dSYM/
+a.out
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS and editor cruft
+.DS_Store
+.vscode/
+.idea/
+*.swp
