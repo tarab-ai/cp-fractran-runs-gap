@@ -4,9 +4,9 @@ Self-contained Lake project. Lean `v4.36.0`, Mathlib `v4.36.0`.
 
     lake exe cache get
     lake build
-    lake env lean Check.lean   # prints the axioms of the three main theorems
+    lake env lean Check.lean   # prints the axioms of the main theorems
 
-No `sorry`. All three main theorems (`lemma1`, `theorem4`, `gap`) depend only on the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
+No `sorry`. All main theorems (listed in `Check.lean`) depend only on the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
 
 | Lean | Paper |
 |---|---|
@@ -24,10 +24,18 @@ No `sorry`. All three main theorems (`lemma1`, `theorem4`, `gap`) depend only on
 | `sim_step`, `sim_many`, `runs_le`, `diverge_never_halts` (`FractranRunsGap/Simulate.lean`) | for large `z` the real game makes exactly the symbolic steps; runs ≤ symbolic steps |
 | `redComp`, `redComp_last`, `slow_tail` (`FractranRunsGap/Reduced.lean`) | the reduced game after the last stage change; Theorem 4 applied to it gives at least `x / E` runs |
 | `chainStep`, `slope`, `traj_alpha` (`FractranRunsGap/Gap.lean`) | the slopes depend only on the previous slopes, so all fast classes share `α` |
-| `class_dichotomy`, `gap` | Theorem 6 |
+| `runSeq`, `runSeq_rt` (`FractranRunsGap/RunSeq.lean`) | the fractions of the successive runs; on a fast class they are the symbolic sequence, the same for all `x` |
+| `class_dichotomy`, `gap` | Theorem 6 (all clauses) |
+| `lam`, `sep_long`, `cor5`, `cor5_total` (`FractranRunsGap/Cor5.lean`) | Corollary 5: fraction `i` (0-based) has at most `2^i` runs reaching length `λ_i`; at most `2^m - 1` runs longer than `(K+1)(CR+1)^(m-1)` |
+| `NoCut`, `Seg`, `Seg.comp`, `Seg.run` (`FractranRunsGap/Segment.lean`) | pieces of a computation in which every run ends because its fraction stops applying |
+| `applyN`, `ExStep`, `ExRun`, `ExStep.det`, `exRun_of_nocut`, `Seg.exRun` (`FractranRunsGap/Exhaust.lean`) | the exhaustive clock; without cut-ins its steps are the runs of FRACTRAN's order |
+| `Machine`, `Cfg`, `Machine.Reach`, `num`, `inTape`, `readOut`, `tab`, `game`, `op_mul`, `op_div`, `phase_*`, `tm_game`, `tm_game_clocks` (`FractranRunsGap/TMGame.lean`) | Theorem 2(b): the kept-prime game of a one-tape Turing machine; at most `8T + 9n + 8m + 16` runs, halts at `2^y`, same sequence under both clocks |
+| `applies_applyN_iff`, `no_cut_after`, `run_growth`, `runs_growth`, `exStep_growth`, `exRun_growth` (`FractranRunsGap/Theorem2a.lean`) | Theorem 2(a): run length by one linear condition per prime; no cut-in after `Θ` uses; entries after `R` runs at most `(1+C)^R (B+Θ)` (exhaustive clock: `(1+C)^R B`). Running time itself not formalised |
+| `Prog`, `frac`, `game`, `lowestTerms`, `loop_run`, `Visit`, `visit_run`, `Chain`, `Chain.run`, `chain_mul`, `chain_div` (`FractranRunsGap/LTCompile.lean`) | Theorem 8, compiler: marker-doubling loops, one-off and pending primes; lowest terms; a visit costs at most `log₂ V + 5` exhaustive steps |
+| `K8`, `prog`, `chain_in`, `chain_step`, `chain_out`, `theorem8`, `theorem8_space` (`FractranRunsGap/Theorem8.lean`) | Theorem 8: at most `(4T + 6n + 4m + 9)(log₂ V + 5)` exhaustive steps; with space `S`, `(4T+6n+4m+9)((S+1)(⌊log₂ g⌋+1)+5)` |
 
-Statement of `gap`: for a lowest-terms game `G`, start vector `startVec μ p0 x = μ + x e_{p0}`, there are `P > 0`, `X`, `E` and `α ≥ 0` (rational) such that for every `r < P` either (fast) there are `R` and `β` with: for all `x ≥ X`, `x ≡ r (mod P)`, the game halts at some time `n` with at most `R` runs before `n` and final vector `α x + β`; or (slow) for all such `x` and every halting time `n`, `x ≤ E · (runs before n)` (vacuous if the game never halts). Not formalised from the paper's statement: that the fractions of the successive runs form the same sequence on a fast class. Here `P = (Θ'!)^(2^m)` with `Θ' = 1 + Σ b`, and `ε = 1/E`.
+Statement of `gap`: for a lowest-terms game `G`, start vector `startVec μ p0 x = μ + x e_{p0}`, there are `P > 0`, `X`, `E` and `α ≥ 0` (rational) such that for every `r < P` either (fast) there are `R` and `β` with: for all `x ≥ X`, `x ≡ r (mod P)`, the game halts at some time `n` with at most `R` runs before `n` and final vector `α x + β`; or (slow) for all such `x` and every halting time `n`, `x ≤ E · (runs before n)` (vacuous if the game never halts); on a fast class the list of fractions of the successive runs is the same for all such `x`. Here `P = (Θ'!)^(2^m)` with `Θ' = 1 + Σ b`, and `ε = 1/E`.
 
 How Theorem 4's exclusion of "a final endless run of a whole number" is stated: the hypothesis `hlast` requires that the run of each whole number that is in progress at time `N` has length at most `Θ`. By Lemma 1 a longer run of a whole number is endless, so this is the same restriction.
 
-Not formalised: Theorem 2 (kept primes, Turing machines), Corollary 5, Theorem 8.
+Not formalised: the running-time claims of Theorem 2(a) and Theorem 8 (Lean has no cost model); their formal content is the growth and run-length statements above.

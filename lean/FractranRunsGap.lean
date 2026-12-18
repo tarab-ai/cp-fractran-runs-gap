@@ -6,4 +6,12 @@ import FractranRunsGap.Template
 import FractranRunsGap.Count
 import FractranRunsGap.Simulate
 import FractranRunsGap.Reduced
+import FractranRunsGap.RunSeq
 import FractranRunsGap.Gap
+import FractranRunsGap.Cor5
+import FractranRunsGap.Segment
+import FractranRunsGap.Exhaust
+import FractranRunsGap.TMGame
+import FractranRunsGap.Theorem2a
+import FractranRunsGap.LTCompile
+import FractranRunsGap.Theorem8

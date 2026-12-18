@@ -12,7 +12,8 @@ Working notes 340, 341 and 342 in claude-thinking-space (18 December 2026), as c
 - Theorem 6, last step: the explicit argument that all fast classes end at the same stage (a stage either has a fraction ρ for every class or for none), which the note only implied.
 - Corollary 5 proof: λ nondecreasing, the pigeonhole over fewer than R runs, written out.
 - Theorem 4 proof: the case C = 0 set aside; whole numbers bounded by Θ ≤ K.
-- Theorem 8 is labelled a proof sketch: input/output routines and the constant were checked by program, not derived.
+- Theorem 8 (Draft 4): full proof with the explicit bound (4T+6n+4m+9)(log₂V+5) exhaustive steps, one loop per control state, and an input zero test by moving E into Z and back (the program-checked compiler `ptime2.py` tests the input differently). Draft 3 and earlier labelled it a proof sketch.
+- Theorem 2(b) (Draft 4): bound 8T+9n+8m+16 (was +20), with the input/output conventions and the run count written out in the proof.
 - Example 9: Odlyzko–Wilf form ⌊K(3/2)^n⌋, K = 1.6222705…, confirmed for 81 terms (the note had it "from memory").
 
 ## Checks
@@ -22,7 +23,7 @@ Working notes 340, 341 and 342 in claude-thinking-space (18 December 2026), as c
 - Reruns: `ptime.py 2000`, `ptime2.py` (600 random machines), `exhaust.py`, `compile.py` (1,766,065 steps from 2^27 to 2 recomputed separately).
 - Census rerun (all nine rows, random rows with seed 1): 0,0,0,0,0,0,0,6,26 games not seen periodic; the notes' run (unrecorded seed) had 3 and 5 in the 4-prime rows with 4 and 5 fractions. Paper reports the rerun and states the difference.
 - `lowest.py` rerun with the notes' arguments (`1200`, `games`, `growth 150`; seeded): output identical to the notes' files.
-- Lean (`../lean/`): Lemma 1, Theorem 4 and Theorem 6 formalised, no sorry, standard axioms only (`lake env lean Check.lean`). Theorem 6 formal statement omits only the "same sequence of fractions" clause; stage changes bounded by 2^m-1 via an interleaving argument instead of Corollary 5. Not formalised: Theorem 2, Corollary 5, Theorem 8.
+- Lean (`../lean/`): every result formalised (Lemma 1, Theorems 2, 4, 6, 8, Corollary 5), no sorry, standard axioms only (`lake env lean Check.lean`), except the running-time claims of Theorems 2(a) and 8 (no cost model in Lean; their formal content is the growth and run-length bounds). Theorem 6 includes the same-sequence clause; stage changes bounded by 2^m-1 via an interleaving argument instead of Corollary 5. Differences between formal and printed statements are listed in the paper's "Machine-checked proofs" paragraph.
 
 ## Prior-work search
 - Conway 1972 and 1987: the model. Kurtz–Simon 2007 (TAMC, LNCS 4484) and Endrullis–Grabmayer–Hendriks 2009 (CADE-22, arXiv:0903.4366): Π⁰₂-completeness; about decidability, not cost.

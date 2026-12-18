@@ -1,4 +1,4 @@
-import FractranRunsGap.Reduced
+import FractranRunsGap.RunSeq
 
 /-!
 # Theorem 6: the gap between bounded and linear run counts
@@ -176,8 +176,9 @@ include hlow hΘ hC hC1
 
 theorem class_dichotomy (μ : Fin d → ℕ) (p0 : Fin d) (P : ℕ) (hP : P = Θ.factorial ^ (2 ^ m))
     (r : ℕ) : ∃ X E : ℕ,
-    (∃ R : ℕ, ∃ β : Fin d → ℚ, ∀ x, X ≤ x → x % P = r → ∃ n,
+    (∃ R : ℕ, ∃ β : Fin d → ℚ, ∃ L : List (Fin m), ∀ x, X ≤ x → x % P = r → ∃ n,
       choice G (startVec μ p0 x) n = none ∧ runsUpTo G (startVec μ p0 x) n ≤ R ∧
+      runSeq G (startVec μ p0 x) n = L ∧
       ∀ p, (exec G (startVec μ p0 x) n p : ℚ) = slope G P p0 p * x + β p) ∨
     (∀ x, X ≤ x → x % P = r → ∀ n, choice G (startVec μ p0 x) n = none →
       x ≤ E * runsUpTo G (startVec μ p0 x) n) := by
@@ -211,11 +212,17 @@ theorem class_dichotomy (μ : Fin d → ℕ) (p0 : Fin d) (P : ℕ) (hP : P = Θ
       left
       set αT := (traj G Θ S0 T).α
       set βT := (traj G Θ S0 T).β
-      refine ⟨T, fun p => (βT p : ℚ) - (αT p : ℚ) * r / P, fun x hxX hxr => ?_⟩
+      have hL : ∃ L : List (Fin m), ∀ z, Zm ≤ z → runSeq G (evalN S0 z) (rt G Θ S0 z T) = L := by
+        rcases Nat.eq_zero_or_pos T with hT0 | hT0
+        · exact ⟨[], fun z _ => by rw [hT0]; rfl⟩
+        · obtain ⟨i0, -⟩ := hTact 0 hT0
+          exact ⟨symSeq G Θ S0 i0 T, fun z hz => runSeq_rt hlow hΘ hv0 i0 T (hfol z hz)⟩
+      obtain ⟨L, hL⟩ := hL
+      refine ⟨T, fun p => (βT p : ℚ) - (αT p : ℚ) * r / P, L, fun x hxX hxr => ?_⟩
       set z := x / P with hzdef
       have hz : Zm ≤ z := hzge x Zm hxX
       rw [hxz x hxr]
-      refine ⟨rt G Θ S0 z T, ?_, runs_le hlow hΘ hv0 (hfol z hz), ?_⟩
+      refine ⟨rt G Θ S0 z T, ?_, runs_le hlow hΘ hv0 (hfol z hz), hL z hz, ?_⟩
       · unfold choice
         rw [sim_many hlow hΘ hv0 T (hfol z hz)]
         exact firstApp_none_of_sym (valid_traj hlow hv0 T) (kind_halt hk)
@@ -293,13 +300,14 @@ omit hlow hΘ hC hC1 in
 /-- **Theorem 6 (the gap).** For a lowest-terms game started at `μ + x e_{p0}` there are a
 period `P > 0`, a bound `X`, a constant `E` and a slope vector `α ≥ 0` such that each residue
 class `r` of `x` modulo `P` is fast or slow for all `x ≥ X` in it:
-* fast: the game halts, with at most `R` runs (`R` depending only on the class), at the vector
-  `α x + β` (`β` depending only on the class);
+* fast: the game halts, with at most `R` runs whose fractions form a list `L`, at the vector
+  `α x + β` (`R`, `L` and `β` depending only on the class);
 * slow: every halting time has at least `x / E` runs before it (the game may never halt). -/
 theorem gap (G : Game d m) (hlow : G.LowestTerms) (μ : Fin d → ℕ) (p0 : Fin d) :
     ∃ P > 0, ∃ X E : ℕ, ∃ α : Fin d → ℚ, (∀ p, 0 ≤ α p) ∧ ∀ r < P,
-      (∃ R : ℕ, ∃ β : Fin d → ℚ, ∀ x, X ≤ x → x % P = r → ∃ n,
+      (∃ R : ℕ, ∃ β : Fin d → ℚ, ∃ L : List (Fin m), ∀ x, X ≤ x → x % P = r → ∃ n,
         choice G (startVec μ p0 x) n = none ∧ runsUpTo G (startVec μ p0 x) n ≤ R ∧
+        runSeq G (startVec μ p0 x) n = L ∧
         ∀ p, (exec G (startVec μ p0 x) n p : ℚ) = α p * x + β p) ∨
       (∀ x, X ≤ x → x % P = r → ∀ n, choice G (startVec μ p0 x) n = none →
         x ≤ E * runsUpTo G (startVec μ p0 x) n) := by
@@ -330,8 +338,8 @@ theorem gap (G : Game d m) (hlow : G.LowestTerms) (μ : Fin d → ℕ) (p0 : Fin
     Finset.single_le_sum (f := Xf) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hr)
   have hE : Ef r ≤ ∑ r ∈ Finset.range P, Ef r :=
     Finset.single_le_sum (f := Ef) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hr)
-  rcases hf r with ⟨R, β, h⟩ | h
-  · exact Or.inl ⟨R, β, fun x hx hxr => h x (hX.trans hx) hxr⟩
+  rcases hf r with ⟨R, β, L, h⟩ | h
+  · exact Or.inl ⟨R, β, L, fun x hx hxr => h x (hX.trans hx) hxr⟩
   · refine Or.inr fun x hx hxr n hn => ?_
     exact (h x (hX.trans hx) hxr n hn).trans (Nat.mul_le_mul_right _ hE)
 

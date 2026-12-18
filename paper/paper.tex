@@ -170,7 +170,7 @@ polynomial in $\ell+R$.
 
 \textup{(b)} If a one-tape Turing machine computes $f$ in $T$ steps on an $n$-digit input
 with an $m$-digit output, then a game with kept primes computes $f$ in at most
-$8T+9n+8m+20$ runs.  Its runs under FRACTRAN's order and its steps under the exhaustive
+$8T+9n+8m+16$ runs.  Its runs under FRACTRAN's order and its steps under the exhaustive
 clock are the same sequence.
 \end{theorem}
 
@@ -197,10 +197,20 @@ operations are
 \end{itemize}
 Here ``$A\to B$'' is the fraction $B/A$ as written, so $SX/(SZ^g)$ keeps $S$.  Each
 operation is $4$ runs.  A move to the right pushes the written symbol on $L$ and pops
-$R$, a move to the left is the mirror image, so a machine step costs $8$ runs.  Input:
-the bits of $x$ are popped from the exponent of $2$ and pushed, as digits $1$ and $2$,
-on $R$ ($9$ runs a bit); output is the reverse ($8$ runs a bit), and two final loops
-$SL\to S$, $SR\to S$ clear the tape, so that the game halts at exactly $2^{f(x)}$.
+$R$, a move to the left is the mirror image, so a machine step costs $8$ runs.  The
+machine starts with the binary digits of $x$, most significant first, written as the
+symbols $1$ and $2$ from the head to the right; its output is read in the same way, from
+the head to the right at halting, up to the first symbol other than $1$ and $2$.  Input:
+a fraction $S_{
+m in}2	o S'2$ tests that the exponent of $2$ is positive (and $S_{
+m in}	o S''$
+follows when it is not), then the bits of $x$ are popped from the exponent of $2$ and
+pushed, as digits $1$ and $2$, on $R$ ($9$ runs a bit, $1$ more at the end, and $4$ to
+pop the first symbol into the control state).  On halting the scanned symbol is pushed
+back on $R$ ($4$ runs); the output is then popped from $R$ into the exponent of $2$
+($8$ runs a digit, $4$ more for the symbol that ends it), and two final loops
+$SL\to S$, $SR\to S$ and a last fraction $S\to 1$ clear the tape, so that the game halts
+at exactly $2^{f(x)}$.  In all, $(9n+5)+8T+4+(8m+7)=8T+9n+8m+16$ runs.
 Within a control state the loop is listed first; fractions of other states need their
 own state prime and do not apply.  So no earlier fraction becomes applicable during a
 loop, and FRACTRAN's order and the exhaustive clock produce the same sequence.
@@ -261,8 +271,8 @@ $S_i\le(1+C)S_{i-1}+x+KR_i$, and by induction
 $S_m\le\sum_{i}(1+C)^{m-i}(x+KR_i)\le(1+C)^{m-1}(mx+KR)$.
 \end{proof}
 
-Lemma~\ref{lem:down} and Theorem~\ref{thm:steps} are machine-checked, as is
-Theorem~\ref{thm:gap} below (Section~\ref{sec:checks}).  The only use of lowest terms is the clause ``returns nothing to $p$''; it is exactly
+Lemma~\ref{lem:down} and Theorem~\ref{thm:steps} are machine-checked, as are the other
+results of this paper apart from two running-time claims (Section~\ref{sec:checks}).  The only use of lowest terms is the clause ``returns nothing to $p$''; it is exactly
 what a kept prime removes, and Example~\ref{ex:collatz7} shows that the bound then
 fails.  Long runs do occur late in lowest-terms games, but Theorem~\ref{thm:steps}
 says they are paid for: in the six-fraction game of Example~\ref{ex:mahler} the first
@@ -397,30 +407,50 @@ clock in $O((T+n+m)\,S\log g)$ steps.  Conversely, $R$ steps of the exhaustive c
 computable in time polynomial in $\ell+R$, as in Theorem~\ref{thm:kept}(a).
 \end{theorem}
 
-\begin{proof}[Proof sketch]
-Use the arithmetic of Theorem~\ref{thm:kept}(b), but replace each loop of a control state
-$s$, ``$\mathrm{src}^p\to\mathrm{dst}^q$ while possible'', by two fractions driven by two
-marker primes $M_s,M'_s$:
+\begin{proof}
+Use the arithmetic of Theorem~\ref{thm:kept}(b), arranged so that every control state
+$s$ has exactly one loop, ``$\mathrm{src}_s^{p}\to\mathrm{dst}_s^{q}$ while possible''
+with $\mathrm{src}_s\ne\mathrm{dst}_s$, followed by its exits: a visit to $s$ runs the
+loop and then takes the first exit that applies.  Replace the loop by two fractions
+driven by two marker primes $M_s,M'_s$:
 \[ M_s\,\mathrm{src}^p\to M_s'^{\,2}\,\mathrm{dst}^q,\qquad M'_s\,\mathrm{src}^p\to M_s^{2}\,\mathrm{dst}^q. \]
 Started with one $M_s$, one exhaustive step of the first fraction turns all copies of
 $M_s$ into twice as many $M'_s$, the next does the reverse, so the number of transfers
-doubles at each step and the loop ends after about $\log_2$ of the count.  A one-off
-prime $Q_s$ handles the exits, $Q_s\,X^r\to P$, and each exit has a pending prime $P$ with
-$P\to Q_tM_t$.  The list is ordered: all loops, all exits, all marker deletions
-($M_s\to1$, $M'_s\to1$), all pending rules.  After a loop ends, its exit fires once; the
-left-over markers are deleted, each kind in one exhaustive step, because nothing listed
-above them applies; only then does the pending rule open the next state.  A register
-holds at most $g^{S}$, so a loop costs $O(S\log g)$ steps, and there are $O(T+n+m)$ loops.
+doubles at each step: after $j$ steps $2^j-1$ transfers are done, and a loop that makes
+at most $V$ transfers ends within $\lfloor\log_2V\rfloor+1$ steps.  A one-off
+prime $Q_s$ handles the exits, $Q_s\,X^r\to P_tA$, and each target $t$ has a pending prime
+$P_t$ with $P_t\to Q_tM_t$.  The list is ordered: all loops, all exits, all marker
+deletions ($M_s\to1$, $M'_s\to1$), all pending rules.  After a loop ends, its exit fires
+once; no exit returns anything to its own state's source, so the loop does not start
+again, and the left-over markers are deleted, each kind in one exhaustive step, because
+nothing listed above them applies; only then does the pending rule open the next state.
+A visit therefore costs one pending step, at most $\lfloor\log_2V\rfloor+1$ loop steps,
+one exit and at most two deletions, in all at most $\log_2V+5$ steps.  The game is in
+lowest terms because a loop's source and destination differ and an exit that takes
+$X^r$ with $r>0$ gives no $X$ back.
+
+A kept prime let Theorem~\ref{thm:kept}(b) test the exponent $E$ of $2$ without using it
+up.  Here the test state moves $E$ into the spare register $Z$ and leaves by
+$Q\,Z\to P_t$ if $Z>0$ (else by $Q\to P_{t'}$); state $t$ moves $Z$ back to $E$ and
+returns the missing unit in its exit.  An operation $X\leftarrow gX+c$ or
+$X\leftarrow\lfloor X/g\rfloor$ with a branch is two visits, so a machine step is four.
+Reading the input takes $6$ visits a bit and $1$ more, loading the first symbol $2$,
+halting $2$, and the output $4$ a digit and $4$ more, two of which clear $L$ and $R$; the
+last exit has no target, and the game halts at exactly $2^{f(x)}$.  This gives at most
+\[ (4T+6n+4m+9)(\log_2V+5) \]
+exhaustive steps, where $V$ bounds the input, the output and the two halves of the tape
+read as numbers in base $g$.  If each half of the tape has at most $S$ cells and
+$n,m\le S$, then $V=g^{S+1}$ will do, and the bound is
+$(4T+6n+4m+9)\bigl((S+1)(\lfloor\log_2 g\rfloor+1)+5\bigr)=O((T+n+m)\,S\log g)$.
 The converse is the argument of Theorem~\ref{thm:kept}(a), since every exhaustive step of
 a fraction with $b_i\ne0$ in lowest terms is finite and is one division with remainder.
 \end{proof}
 
 The exhaustive clock is what lets the deletions finish before the next state's
-earlier-listed fractions are looked at.  The same list read in FRACTRAN's order is an
-ordinary FRACTRAN program for the same function (checked on small inputs,
-Section~\ref{sec:checks}); it is exponentially slow, as Theorem~\ref{thm:gap} requires.
-The proof above is a sketch: we have not written out the input and output routines in
-full, and the stated bound was checked by program rather than derived line by line.
+earlier-listed fractions are looked at.  Read in FRACTRAN's order, a list of this kind
+is an ordinary FRACTRAN program for the same function; we checked this on small inputs
+for the compiler of Section~\ref{sec:checks}, whose input routine differs from the one
+above.  Such programs are exponentially slow, as Theorem~\ref{thm:gap} requires.
 
 \section{Small games}\label{sec:examples}
 
@@ -549,20 +579,30 @@ this paper.
 \end{itemize}
 
 \subsection*{Machine-checked proofs}
-Lemma~\ref{lem:down}, Theorem~\ref{thm:steps} and Theorem~\ref{thm:gap} are formalised
-in Lean~4 with Mathlib (directory \texttt{lean/}), with no unproved steps and no axioms
-beyond Lean's standard ones.  For Theorem~\ref{thm:steps} the formal statement takes any
-upper bounds $\Theta$ and $C\ge1$ on the exponents and excludes a final endless run of a
-whole number by assuming that the run of a whole number in progress at the end has length
-at most $\Theta$ (the same restriction, by Lemma~\ref{lem:down}); the episode inequality is
-proved by induction over time on $N_i-C\,N_{<i}-K R_i$.  The formal Theorem~\ref{thm:gap}
-contains every claim of the theorem except that the fractions of the successive runs form
-the same sequence on a fast class; there $\varepsilon=1/E$ for an integer $E$, and the
-period is $P=(\Theta'!)^{2^m}$ with $\Theta'=1+\sum_{i,p}b_{i,p}$.  Its proof follows the
-stages of the proof above, but bounds the number of stage changes by $2^m-1$ directly
-(between two stage changes by the same fraction there is one by an earlier fraction)
-instead of through Corollary~\ref{cor:long}.  Theorem~\ref{thm:kept},
-Corollary~\ref{cor:long} and Theorem~\ref{thm:exhaust} are not formalised.
+All results of this paper (Lemma~\ref{lem:down}, Theorems~\ref{thm:kept},
+\ref{thm:steps}, \ref{thm:gap} and~\ref{thm:exhaust}, Corollary~\ref{cor:long}) are
+formalised in Lean~4 with Mathlib (directory \texttt{lean/}), with no unproved steps and
+no axioms beyond Lean's standard ones, except the claims about running time in
+Theorems~\ref{thm:kept}(a) and~\ref{thm:exhaust}, for which Lean has no cost model.  The formal statements differ from the text as
+follows.  Theorem~\ref{thm:steps} and Corollary~\ref{cor:long} take any upper bounds
+$\Theta$ and $C\ge1$ on the exponents, and Theorem~\ref{thm:steps} excludes a final
+endless run of a whole number by assuming that the run in progress at the end has length
+at most $\Theta$; the episode inequality is proved by induction over time on
+$N_i-C\,N_{<i}-K R_i$.  Corollary~\ref{cor:long} is proved without assigning runs to
+earlier runs: between two times at which runs of $f_i$ reach length $\lambda_i$, some
+earlier fraction has a run reaching its own $\lambda_j$.  For Theorem~\ref{thm:gap},
+$\varepsilon=1/E$ for an integer $E$ and $P=(\Theta'!)^{2^m}$ with
+$\Theta'=1+\sum_{i,p}b_{i,p}$, and the number of stage changes is bounded by $2^m-1$
+directly (between two stage changes by the same fraction there is one by an earlier
+fraction).  For Theorem~\ref{thm:kept}(a) the formal content is: after $\Theta$ uses of a
+fraction no earlier fraction can cut in; whether the fraction still applies after $t$
+uses is the linear condition $(t+1)b_{i,p}\le v_p+t\,a_{i,p}$ for all $p$; a finished run
+leaves every entry at most $(1+C)B+\Theta C$ when the entries were at most $B$, so after
+$R$ runs they are at most $(1+C)^R(B+\Theta)$, and after $R$ exhaustive steps at most
+$(1+C)^RB$.  Theorem~\ref{thm:kept}(b) is proved for the conventions stated in its proof,
+with the bound $8T+9n+8m+16$, and the equality of the two clocks is proved for every game
+whose runs all end because their fraction stops applying.  Theorem~\ref{thm:exhaust} is
+proved with the explicit bound given in its proof.
 
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
