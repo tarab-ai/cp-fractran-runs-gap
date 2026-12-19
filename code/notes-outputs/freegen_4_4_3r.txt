@@ -1,0 +1,1 @@
+freegen d=4 k=4 m=3 random: programs 1500000, undecided 0, time 692s

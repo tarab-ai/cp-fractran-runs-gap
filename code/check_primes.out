@@ -1,0 +1,8 @@
+1. kept example: long runs of 450/100: [6, 24, 96, 384, 1536, 6144, 24576, 98304, 393216, 78560]
+   equal to 6*4^k for all complete runs: True
+   four-fraction version: same sequence with indices shifted: True ; 162/225 used 0 times
+   (n+1,1,2) -> (4n+1,1,2) in 5n steps, n = 1..299: True
+2. one-mode lemma: 20000 random one-prime games, games with two cycle words: 0
+3. two primes, kept allowed: 20000 games, infinite computations 55250 , without a short tail period: 0
+4. no-cycle: 800 hill climbs (3-7 consumers, entries <= 12): cycles found 0 , best score 4.944 (6 = cycle)
+5. corollary: 4500 games, infinite computations 16755 , without a short tail period: 0

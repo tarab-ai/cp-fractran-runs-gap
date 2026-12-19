@@ -1,0 +1,4 @@
+k=4 m=4: games 60000, with all three modes cyclic-bounded 8263, transfer cycles 0, Lemma 3 failures 0
+k=6 m=4: games 60000, with all three modes cyclic-bounded 9733, transfer cycles 0, Lemma 3 failures 0
+k=8 m=4: games 60000, with all three modes cyclic-bounded 10250, transfer cycles 0, Lemma 3 failures 0
+k=10 m=4: games 60000, with all three modes cyclic-bounded 10093, transfer cycles 0, Lemma 3 failures 0

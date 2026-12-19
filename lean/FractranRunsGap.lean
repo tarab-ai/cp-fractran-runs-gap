@@ -15,3 +15,5 @@ import FractranRunsGap.TMGame
 import FractranRunsGap.Theorem2a
 import FractranRunsGap.LTCompile
 import FractranRunsGap.Theorem8
+import FractranRunsGap.KeptThree
+import FractranRunsGap.OneMode

@@ -6,7 +6,7 @@ Self-contained Lake project. Lean `v4.36.0`, Mathlib `v4.36.0`.
     lake build
     lake env lean Check.lean   # prints the axioms of the main theorems
 
-No `sorry`. All main theorems (listed in `Check.lean`) depend only on the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
+No `sorry`. All main theorems (listed in `Check.lean`), including those added in version 1.1, depend only on the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
 
 | Lean | Paper |
 |---|---|
@@ -33,6 +33,8 @@ No `sorry`. All main theorems (listed in `Check.lean`) depend only on the standa
 | `applies_applyN_iff`, `no_cut_after`, `run_growth`, `runs_growth`, `exStep_growth`, `exRun_growth` (`FractranRunsGap/Theorem2a.lean`) | Theorem 2(a): run length by one linear condition per prime; no cut-in after `Θ` uses; entries after `R` runs at most `(1+C)^R (B+Θ)` (exhaustive clock: `(1+C)^R B`). Running time itself not formalised |
 | `Prog`, `frac`, `game`, `lowestTerms`, `loop_run`, `Visit`, `visit_run`, `Chain`, `Chain.run`, `chain_mul`, `chain_div` (`FractranRunsGap/LTCompile.lean`) | Theorem 8, compiler: marker-doubling loops, one-off and pending primes; lowest terms; a visit costs at most `log₂ V + 5` exhaustive steps |
 | `K8`, `prog`, `chain_in`, `chain_step`, `chain_out`, `theorem8`, `theorem8_space` (`FractranRunsGap/Theorem8.lean`) | Theorem 8: at most `(4T + 6n + 4m + 9)(log₂ V + 5)` exhaustive steps; with space `S`, `(4T+6n+4m+9)((S+1)(⌊log₂ g⌋+1)+5)` |
+| `KeptThree.G`, `sel`, `nxt`, `round`, `at_start`, `choice_in_run`, `choice_after_run`, `never_halts`, `not_periodic` (`FractranRunsGap/KeptThree.lean`) | Theorem 14 (version 1.1): `450/100, 12/90, 10` from 2; `(n+1,1,2) → (4n+1,1,2)` in `5n` steps; runs of length `6·4^k` of the first fraction, each followed by the second; never halts; the sequence of fractions is not eventually periodic |
+| `OneMode.pick`, `next`, `orbit`, `step_same`, `same_word` (`FractranRunsGap/OneMode.lean`) | Lemma 15(c), core (version 1.1): if the one-prime computation from `u + δ` never goes below `δ`, the computations from `u` and `u + δ` use the same fractions for ever and stay `δ` apart |
 
 Statement of `gap`: for a lowest-terms game `G`, start vector `startVec μ p0 x = μ + x e_{p0}`, there are `P > 0`, `X`, `E` and `α ≥ 0` (rational) such that for every `r < P` either (fast) there are `R` and `β` with: for all `x ≥ X`, `x ≡ r (mod P)`, the game halts at some time `n` with at most `R` runs before `n` and final vector `α x + β`; or (slow) for all such `x` and every halting time `n`, `x ≤ E · (runs before n)` (vacuous if the game never halts); on a fast class the list of fractions of the successive runs is the same for all such `x`. Here `P = (Θ'!)^(2^m)` with `Θ' = 1 + Σ b`, and `ε = 1/E`.
 

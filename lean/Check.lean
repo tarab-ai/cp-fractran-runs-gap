@@ -13,3 +13,8 @@ import FractranRunsGap
 #print axioms FractranRunsGap.exRun_growth
 #print axioms FractranRunsGap.T8.theorem8
 #print axioms FractranRunsGap.T8.theorem8_space
+#print axioms FractranRunsGap.KeptThree.round
+#print axioms FractranRunsGap.KeptThree.at_start
+#print axioms FractranRunsGap.KeptThree.never_halts
+#print axioms FractranRunsGap.KeptThree.not_periodic
+#print axioms FractranRunsGap.OneMode.same_word

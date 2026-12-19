@@ -1,4 +1,4 @@
-% Draft 4, 2026-12-18.
+% Draft 5 (for version 1.1), 2026-12-19.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -52,8 +52,17 @@ residue class.  Under the exhaustive clock, lowest-terms games again reach
 polynomial time, at the price of one factor of the tape length
 (Theorem~\ref{thm:exhaust}).  We also record small games found by a census, among them
 four fractions on four primes whose behaviour follows the iteration
-$e\mapsto\lceil 3e/2\rceil$ of the Josephus problem, and we state as open the
-conjecture that games on at most three primes are eventually periodic.
+$e\mapsto\lceil 3e/2\rceil$ of the Josephus problem.  Finally we ask how many primes
+such disorder needs.  Every game on two primes is eventually periodic, kept primes
+allowed (Theorem~\ref{thm:two}); with a kept prime, three primes suffice for a
+non-periodic game, $450/100$, $12/90$, $10$, whose runs grow fourfold
+(Theorem~\ref{thm:keptthree}).  In lowest terms we reduce the three-prime case to one
+statement about games of the form $1/n_1,\dots,1/n_k,N$ (Theorem~\ref{thm:reduction}):
+a non-periodic game on three primes must begin with such a game, and its three
+one-prime modes must pass a large exponent round a cycle.  We prove that this cannot
+happen when $k\le2$ or $N$ is the product of the three primes, so every lowest-terms game
+on three primes with at most three fractions is periodic (Corollary~\ref{cor:threefrac}),
+and we leave the general case as a conjecture.
 \end{abstract}
 
 \maketitle
@@ -119,7 +128,12 @@ none; the FRACTRAN busy-beaver project~\cite{bbchallengeFractran} enumerates sma
 programs and studies their halting and step counts, which is the nearest work we know
 of, but it does not consider runs.  Theorem~\ref{thm:exhaust} is a variant of
 Theorem~\ref{thm:kept}(b) with a marker-doubling trick that we have not seen elsewhere,
-but we did not search for it separately.
+but we did not search for it separately.  For Section~\ref{sec:primes} (added in
+version~1.1) we found no statement about the periodicity of FRACTRAN games by number of
+primes; the nearest results concern reachability in vector addition systems with
+priorities or zero tests (Reinhardt~\cite{Reinhardt2008}), not periodicity.  That a kept
+prime can hold a control state, so that kept primes lower the threshold, is implicit in
+Theorem~\ref{thm:kept}(b).
 
 \section{Setting}\label{sec:setting}
 
@@ -489,6 +503,319 @@ $1{,}766{,}065$ steps.  Monks~\cite{Monks2002} gives a different FRACTRAN formul
 the $3x+1$ problem.
 \end{example}
 
+\section{How many primes does disorder need?}\label{sec:primes}
+
+Every computable function has a FRACTRAN program, and Conway's recipe uses one prime per
+register and one per control state, so a game on four primes already contains the $3/2$
+questions of Examples~\ref{ex:josephus} and~\ref{ex:mahler}.  This section asks how far
+down that goes.  A computation is \emph{periodic} if it halts or its sequence of
+fractions is eventually periodic, and a game is periodic if all its computations are.
+Since a step is determined by the state, a computation that visits some state twice is
+periodic; so in a computation that is not periodic every state occurs at most once, and
+for every $B$ the computation is in the box $[0,B]^d$ only finitely often.  We use
+\emph{late} for ``after the last visit to the box in question''.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.17\textwidth}p{0.17\textwidth}p{0.26\textwidth}p{0.13\textwidth}@{}}
+\toprule
+fractions & 1 prime & 2 primes & 3 primes & 4 primes\\
+\midrule
+may keep a prime & periodic & periodic (Thm.~\ref{thm:two}) & not periodic (Thm.~\ref{thm:keptthree}) & not periodic\\
+lowest terms & periodic & periodic (Thm.~\ref{thm:two}) & periodic with $\le3$ fractions (Cor.~\ref{cor:threefrac}); in general reduced to Conj.~\ref{conj:nocycle} (Thm.~\ref{thm:reduction}) & not periodic (Ex.~\ref{ex:josephus})\\
+\bottomrule
+\end{tabular}
+\caption{Which games are periodic, by number of primes.}
+\label{tab:primes}
+\end{table}
+
+\begin{lemma}[large exponents do not matter]\label{lem:frozen}
+Let $S$ be a set of primes and suppose $v_p\ge\Theta$ for every $p\notin S$ at all times
+of an interval.  Then during the interval the fractions used are those used by the game
+$G_S$ on the primes of $S$, obtained by deleting the other primes from every fraction,
+started from the $S$-part of the state.
+\end{lemma}
+
+\begin{proof}
+Whether fraction $i$ applies depends on the primes outside $S$ only through
+$b_{i,p}\le\Theta\le v_p$, which always holds.
+\end{proof}
+
+If $S=\{c\}$ we speak of the \emph{one-prime game} $G_c$; when all exponents but $v_c$
+are at least $\Theta$, it chooses the fraction from $v_c$ alone.
+
+\begin{theorem}[two primes]\label{thm:two}
+Every game on at most two primes, kept primes allowed, is periodic.
+\end{theorem}
+
+\begin{proof}
+One prime: if $v\ge\Theta$ the first fraction applies.  If it raises $v$ it is used for
+ever once $v\ge\Theta$; otherwise $v$ never exceeds $\max(v(0),\Theta-1+C)$, so the
+computation visits finitely many states.  Either way it is periodic.
+
+Two primes $x,y$: suppose a computation is not periodic.  At some late time one
+exponent, say $x$, is below $\Theta$ (otherwise the first fraction is used for ever).
+While $y\ge\Theta$, the fractions are those of $G_x$ from $x<\Theta$
+(Lemma~\ref{lem:frozen}).  If that one-prime computation stays bounded, it stays below
+$\Theta+C$; then either $y\ge\Theta$ for ever, and the computation is periodic, or $y$
+falls below $\Theta$ while $x<\Theta+C$, a visit to the box $[0,\Theta+C]^2$.  Otherwise
+$G_x$ escapes, which by the one-prime case means that the first fraction raises $x$ and
+is then used for ever.  The first fraction must lower $y$ (or it is used for ever), so
+$y$ falls below $\Theta$ while $x\ge\Theta$.  Now the roles are exchanged, and $G_y$
+cannot escape, since its escape would need the first fraction to raise $y$.  So $y$
+stays below $\Theta+C$ and, as before, either the computation is periodic or it visits
+$[0,\Theta+C]^2$ again.  Since this happens after every late time, the box is visited
+infinitely often, a contradiction.
+\end{proof}
+
+An infinite periodic computation either visits finitely many states or, after some time,
+repeats a word $W$ of fractions whose total effect $d$ (its \emph{drift}) satisfies
+$d\ge0$, $d\ne0$ (a negative entry would make an exponent negative); we call it
+\emph{bounded} or \emph{growing}.
+
+\begin{theorem}[three primes with a kept prime]\label{thm:keptthree}
+The game $450/100$, $12/90$, $10$ on the primes $2,3,5$, started at $2$, is not
+periodic.  Its $k$-th long run of the first fraction has length $6\cdot4^{k}$
+\textup{(}$k=0,1,2,\dots$\textup{)}.
+\end{theorem}
+
+\begin{proof}
+On exponent vectors $(x,y,z)$ of $2^x3^y5^z$ the three fractions require $(2,0,2)$,
+$(1,2,1)$, $(0,0,0)$ and add $(-1,2,0)$, $(1,-1,-1)$, $(1,0,1)$; the primes $2$ and $5$
+are kept by the first fraction and $2$ and $3$ by the second.  The start $(1,0,0)$
+reaches $(7,1,2)$ in ten steps.  Let $n\ge1$ and start at $(n+1,1,2)$.  The first
+fraction is used $n$ times, giving $(1,2n+1,2)$; then the second twice, giving
+$(3,2n-1,0)$; then the third and the second alternate $2n-2$ times, each pair adding
+$(2,-1,0)$, giving $(4n-1,1,0)$; then the third twice, giving $(4n+1,1,2)$.  At each of
+these steps one checks directly that no earlier fraction applies.  So after $5n$ steps
+the state has the same form with $n$ replaced by $4n$, and the runs of the first
+fraction have lengths $6,24,96,\dots$.  A periodic sequence of fractions has bounded runs
+unless it is eventually constant, and this one is neither.
+\end{proof}
+
+The four-fraction version $450/100$, $12/90$, $162/225$, $10$ found by the search
+(\texttt{kept3.py}) behaves identically: its third fraction would need $x=0$, and $x\ge1$
+throughout.  The behaviour is not unpredictable, only unbounded; we do not know whether
+a kept-prime game on three primes can carry an unsolved problem.  Together with
+Theorem~\ref{thm:two} this shows that with kept primes the threshold is exactly three
+primes.  For lowest terms the rest of this section reduces the three-prime case to one
+statement about a small family of games.
+
+\subsection*{Lowest terms: one small exponent holds one mode}
+From now on $G$ is in lowest terms.  Then fraction $i$ changes $v_c$ by $-b_{i,c}$ if it
+tests $c$ ($b_{i,c}>0$) and by $+a_{i,c}\ge0$ otherwise.
+
+\begin{lemma}[one mode]\label{lem:mode}
+Let $c$ be a prime, and let $i_c$ be the first fraction that does not test $c$.
+\textup{(a)} If there is no such fraction, every computation of $G_c$ halts.
+\textup{(b)} If $i_c$ is the first fraction, $G_c$ uses it for ever.
+\textup{(c)} Otherwise every computation of $G_c$ from $w$ stays at most
+$\max(w,\Theta+C-1)$ and ends in a cycle, and all cycles of $G_c$ are translates of one
+another and use the same cyclic word of fractions.
+\end{lemma}
+
+\begin{proof}
+(a) and (b) are clear.  (c) Only fractions up to $i_c$ are ever used.  If $w$ is below
+every threshold $b_{i,c}$ of the fractions before $i_c$, then $i_c$ is used and $w$ rises
+by $a_{i_c,c}\le C$ to at most $\Theta-1+C$; otherwise a fraction that tests $c$ is
+used and $w$ falls.  This gives the bound, hence eventual cycles.  Let $\mu$ be the
+smallest point lying on a cycle and let $m=\mu+\delta$, $\delta>0$, be the minimum of
+another cycle.  Run $G_c$ from $\mu$ and from $m$ side by side.  As long as they have
+used the same fractions they are $\delta$ apart, at $u$ and $u+\delta$.  If at some
+time the first fraction applicable at $u+\delta$, say $j$, has threshold
+$b_{j,c}\le u$, then it is also the first applicable at $u$ (nothing before $j$
+applies at $u+\delta$, hence nothing at $u$), and both make the same move.  Otherwise
+$j$ tests $c$ with $b_{j,c}>u$, and the upper point moves to
+$u+\delta-b_{j,c}<\delta\le m$, below the minimum of its own cycle, which is
+impossible.  So the two computations use the same fractions for ever, the cycles differ
+by the translation $\delta$, and their words agree.
+\end{proof}
+
+In cases (b) and (c) we write $W_c$ for this cyclic word (in case (b), the first
+fraction alone) and call it the \emph{mode} $M_c$; its \emph{drift} $\delta^c\in\mathbb Z^3$
+is the total effect of $W_c$ on all three exponents.  For distinct primes $c,p,q$ we say
+that $M_c$ \emph{moves $p$ to $q$} if $\delta^c_p<0<\delta^c_q$.  By the lemma, $M_c$
+moves $p$ to $q$ or $q$ to $p$ or neither, never both.
+
+\subsection*{The reduction}
+A \emph{consumer--generator game} on three primes is a list
+\[
+1/n_1,\ \dots,\ 1/n_k,\ N\qquad(k\ge1),
+\]
+where every $n_i$ and $N$ is divisible by all three primes.  On exponents, the
+\emph{consumer} $1/n_i$ needs and removes a vector $\beta_i\ge(1,1,1)$, and the
+\emph{generator} $N$ adds a vector $g\ge(1,1,1)$; the generator applies always.  Its
+three modes are of type (c).
+
+\begin{theorem}[reduction]\label{thm:reduction}
+Let $G$ be a lowest-terms game on three primes with a computation that is not periodic,
+and let $\rho$ be the first fraction whose denominator omits some prime.  Then the
+fractions up to $\rho$ form a consumer--generator game, the fractions after $\rho$ are
+never used, and for some naming $x,y,z$ of the primes, $M_z$ moves $x$ to $y$, $M_x$
+moves $y$ to $z$ and $M_y$ moves $z$ to $x$.
+\end{theorem}
+
+\begin{proof}
+Fix a computation $v(t)$ that is not periodic, and put $K=\Theta+C$.
+
+\emph{Step 1: every exponent is below $\Theta$ infinitely often.}  Otherwise some $v_c$
+stays $\ge\Theta$ from some time on, the computation is one of the two-prime game on the
+other primes (Lemma~\ref{lem:frozen}), and Theorem~\ref{thm:two} makes it periodic.
+
+\emph{Step 2: no exponent stays bounded.}  Suppose $v_c\le K'$ from some time on, and let
+$p,q$ be the other primes.  For each start in $[0,K']\times[0,\Theta)$, the two-prime
+game $G_{cp}$ halts or is periodic; as there are finitely many starts, there are bounds
+$T$ on the time by which each of these computations has halted or started repeating its
+word (period included) and $V$ on all exponents up to that time.  Choose $B>V+K'+\Theta(\Theta+2)(T+K'+1)$.  By
+Step 1, $v_p<\Theta$ at infinitely many late times $s$, and then $v_q(s)>B$.  From $s$,
+while $v_q\ge\Theta$, the computation follows $X$, the computation of $G_{cp}$ from
+$(v_c(s),v_p(s))$ (Lemma~\ref{lem:frozen}), and $v_q$ falls by at most $\Theta$ per step.
+If $X$ halts, so does $G$.  Otherwise let $W$ be the word that $X$ repeats and
+$d=(d_c,d_p,d_q)$ its total effect on the three exponents.  If $d_q\ge0$, $v_q$ never
+falls below $B-2\Theta T\ge\Theta$, and $G$ repeats $W$ for ever.  So $d_q<0$ and $v_q$
+eventually falls below $\Theta$.  If $X$ is bounded, at that time the state lies in
+$[0,V]^2\times[0,\Theta)$, which a late state does not.  So $X$ grows; $d_c>0$ is
+impossible, since $v_c$ would pass $K'$ before $v_q$ reaches $\Theta$.  Hence $d_c=0<d_p$.
+Once $v_p\ge\Theta$, the fraction used depends on $v_c$ alone through $G_c$, $v_c$ is
+periodic, and so $W$ is, up to rotation, a power of $W_c$; thus $\delta^c_p>0>\delta^c_q$.  The same
+argument at a late time with $v_q<\Theta$ gives $\delta^c_q>0>\delta^c_p$, and both kinds
+of times occur by Step 1.  This contradicts the uniqueness of $\delta^c$
+(Lemma~\ref{lem:mode}).
+
+\emph{Step 3: the shape of $\rho$.}  If no fraction omits a prime, every fraction lowers
+every exponent and the computation halts.  Every fraction before $\rho$ tests all three
+primes and lowers all three exponents.  If $\rho$ tests exactly one prime $c$, then
+whenever $v_c\ge\Theta$ the fraction used is $\rho$ or an earlier one, which lowers
+$v_c$; so once $v_c<\Theta$, it stays below $\Theta+C$, against Step 2.  If $\rho$ tests
+no prime and leaves some $v_c$ unchanged, then $\rho$ always applies, the later fractions
+are never used, and nothing raises $v_c$, again against Step 2.  So either $\rho$ tests
+exactly two primes, or $\rho$ is a whole number that raises all three exponents.  In
+particular, if the first fraction is blind to two primes, it tests nothing.
+
+\emph{Step 4: corners recur.}  Call a late time a \emph{corner} if two exponents are at
+most $K$; the third is then large.  Let $t_1$ be a late time with, say, $v_x<\Theta$
+(Step 1).  If $v_y\le K$ or $v_z\le K$ we are at a corner.  Otherwise, while
+$v_y,v_z\ge\Theta$, the computation follows $G_x$.  In case (a) of
+Lemma~\ref{lem:mode} it halts within $\Theta$ steps unless before that $v_y$ or $v_z$
+falls below $\Theta$, which, with $v_x<\Theta$, is a corner.  In case (c), $v_x\le K$
+as long as $v_y,v_z\ge\Theta$; if $v_y,v_z>K$ for ever, $v_x$ is bounded, against
+Step 2, so at the first time $v_y\le K$ or $v_z\le K$ we are at a corner.  In case
+(b) the first fraction omits $x$; it must lower $v_y$ or $v_z$, so by Step 3 it tests
+both and lowers both, and after finitely many uses one of them, say $v_y$, is below
+$\Theta$.  Either that is a corner, or we are in the situation of $t_1$ with $y$ in place
+of $x$, and now the first fraction tests $y$, so case (b) does not recur.
+
+\emph{Step 5: from corner to corner.}  For each pair of primes $p,q$ and each start in
+$[0,K]^2$, the game $G_{pq}$ halts or is periodic; let $T$ and $V$ be bounds as in
+Step 2 for these finitely many computations, and choose
+$B>V+\Theta(\Theta+2)(T+1)$; ``late'' now refers to the box $[0,B]^3$.  Let $s$ be a
+corner with $v_p,v_q\le K$, so $v_r>B$.  While $v_r\ge\Theta$ the computation follows
+the computation $X$ of $G_{pq}$ from $(v_p(s),v_q(s))$.  Exactly as in Step 2, $X$ does
+not halt, and its repeated word $W$ has $d_r<0$ and makes $X$ grow, so that $v_r$ falls
+below $\Theta$ at some first time $s'>s$, after $X$ has repeated $W$ at least
+$\Theta+1$ times.  If $d_p>0$ and $d_q>0$, then once $v_p,v_q\ge\Theta$ the first
+fraction is used for ever, so it raises $v_p,v_q$ and lowers $v_r$; it omits two primes
+and tests one, against Step 3.  So one of $d_p,d_q$ is $0$, say $d_q=0<d_p$.  Then, as in
+Step 2, $W$ is, up to rotation, a power of $W_q$, and $M_q$ moves $r$ to $p$.  Its type is (c): in type
+(b) the first fraction would raise $v_p$ and omit $q$, so it would omit two primes and
+lower $v_r$, against Step 3.  At time $s'$, $v_q$ lies on a cycle of $G_q$, so
+$v_q\le\Theta+C-1\le K$, and $v_r<\Theta\le K$: $s'$ is a corner whose large exponent is
+$v_p$.
+
+\emph{Step 6: the cycle.}  By Steps 4 and 5 there are corners $s_0<s_1<\cdots$ whose
+large exponents $r_0,r_1,\dots$ satisfy $r_{j+1}\ne r_j$, and $M_{q_j}$ moves $r_j$ to
+$r_{j+1}$, where $q_j$ is the third prime.  If $r_{j+2}=r_j$, then $q_{j+1}=q_j$ and
+$M_{q_j}$ moves $r_j$ to $r_{j+1}$ and back, which Lemma~\ref{lem:mode} forbids.  So the
+$r_j$ go round the three primes in one direction: with $x=r_0$, $y=r_1$, $z=r_2$, the
+mode $M_z$ moves $x$ to $y$, $M_x$ moves $y$ to $z$, and $M_y$ moves $z$ to $x$.
+
+\emph{Step 7: the family.}  Suppose $\rho$ tests two primes $a,c$ and omits $b$.  Then
+$\rho$ is the first fraction that omits $b$, so $W_b$ uses only $\rho$ and earlier
+fractions, all of which lower $v_a$ and $v_c$.  Hence $M_b$ moves neither $a$ to $c$ nor
+$c$ to $a$, while the cycle of Step 6 needs $M_b$ to move one to the other.  By Step 3,
+$\rho$ is a whole number raising all three exponents; it always applies, so the later
+fractions are never used, and $\rho$ is not the first fraction (or it would be used for
+ever).  In lowest terms a fraction whose denominator contains all three primes has
+numerator $1$.
+\end{proof}
+
+\begin{conjecture}[no cycle]\label{conj:nocycle}
+In a consumer--generator game on three primes the three modes do not form a cycle as in
+Theorem~\ref{thm:reduction}.
+\end{conjecture}
+
+By Theorem~\ref{thm:reduction}, Conjecture~\ref{conj:nocycle} implies
+Conjecture~\ref{conj:three} (three primes, lowest terms).  The modes are easy to
+describe.  Under $M_c$ the exponent $w=v_c$ rises by $g_c$ until some consumer's
+$c$-requirement is at most $w$, and then the first such consumer is used.  If a cycle of
+$M_c$ uses the generator $n_g$ times and consumers with requirements summing to
+$\sigma\in\N^3$, then $n_g g_c=\sigma_c$ and $\delta^c_j=n_g g_j-\sigma_j$.  Dividing
+coordinate $j$ by $g_j$ (put $\hat\sigma_j=\sigma_j/g_j$), $M_c$ moves $p$ to $q$ exactly
+when $\hat\sigma_q<\hat\sigma_c<\hat\sigma_p$.  A cycle as in the theorem therefore asks
+for three vectors $\hat\sigma^z,\hat\sigma^x,\hat\sigma^y$, each a nonnegative integer
+combination of the scaled consumers $\hat\beta_i$, with
+\[
+\hat\sigma^z_y<\hat\sigma^z_z<\hat\sigma^z_x,\qquad
+\hat\sigma^x_z<\hat\sigma^x_x<\hat\sigma^x_y,\qquad
+\hat\sigma^y_x<\hat\sigma^y_y<\hat\sigma^y_z.
+\tag{$*$}
+\]
+
+\begin{proposition}\label{prop:nocycle}
+Conjecture~\ref{conj:nocycle} holds \textup{(a)} when there are at most two consumers,
+and \textup{(b)} when the generator is $g=(1,1,1)$, i.e.\ $N$ is the product of the three
+primes.
+\end{proposition}
+
+\begin{proof}
+(a) Project $\mathbb R^3$ along $(1,1,1)$ onto a plane.  The six strict orderings of
+three coordinates are six open sectors of angle $60^\circ$ around the origin, in cyclic
+order, and the three orderings in $(*)$ are alternate ones.  For points in three alternate
+sectors, the angular gaps between cyclically consecutive points are all below
+$180^\circ$, so no convex sector of angle below $180^\circ$ contains all three (its
+complement would be a gap of more than $180^\circ$).  With at most two consumers the
+three vectors of $(*)$ lie in the cone of $\hat\beta_1,\hat\beta_2$, whose projection
+is such a sector, a ray, a point, or a line through the origin; a line meets only two
+opposite sectors, and opposite sectors are not alternate.
+
+(b) With unit steps $w$ climbs one at a time to $m_c=\min_i\beta_{i,c}$, and there the
+first consumer $\kappa_c$ with $\beta_{\kappa_c,c}=m_c$ is used, sending $w$ to $0$; every
+computation of $G_c$ ends in this cycle.  So $\delta^c_j=m_c-\beta_{\kappa_c,j}$.  A cycle
+as in the theorem would give
+\[
+\beta_{\kappa_z,z}\le\beta_{\kappa_x,z}<\beta_{\kappa_x,x}\le\beta_{\kappa_y,x}
+<\beta_{\kappa_y,y}\le\beta_{\kappa_z,y}<\beta_{\kappa_z,z},
+\]
+using minimality for $\le$ and the three transfers for $<$; the mirror orientation is
+the same with the roles exchanged.
+\end{proof}
+
+\begin{corollary}\label{cor:threefrac}
+A lowest-terms game on three primes is periodic if at most two fractions precede the
+first fraction whose denominator omits a prime, or if that fraction is the product of
+the three primes.  In particular every lowest-terms game on three primes with at most
+three fractions is periodic.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:reduction} and Proposition~\ref{prop:nocycle}; with three fractions,
+$\rho$ is at most the third.
+\end{proof}
+
+Linear algebra alone does not prove the conjecture: with three consumers the cone is
+three-dimensional and $(*)$ can be met by vectors in it.  What has to enter is which
+combinations the modes actually produce, i.e.\ the choice of consumers by threshold and
+list order.  We tested natural candidates for an ordering quantity (the smallest
+requirement, the number of generator uses per consumer, monotonicity of consumption when
+a requirement is raised, cyclic products of consumption rates); each fails on examples
+(\texttt{modes3c.py}, \texttt{modes3d.py}, \texttt{modes3e.py}).  The evidence for the
+conjecture is computational (Section~\ref{sec:checks}): no consumer--generator game in
+those searches fails to be periodic or has a cycle of modes, and when the
+requirements are random reals (generator scaled to $(1,1,1)$, modes computed by
+simulation; $800{,}000$ games with three consumers and $400{,}000$ with five), the signs of
+the six drifts take $206$ and $178$ different patterns, and the two cyclic patterns never
+occur.
+
 \section{Open questions}\label{sec:open}
 
 \begin{conjecture}[three primes]\label{conj:three}
@@ -496,10 +823,10 @@ Every lowest-terms game on at most three primes, from every start, either halts 
 sequence of fractions that is eventually periodic.
 \end{conjecture}
 
-This is open.  Two partial reasons for it: if all primes but one are large, the one small
-exponent is the only control, and every cycle of the resulting one-dimensional map uses
-the same fractions (proved in the main case only); and a fixed priority order cannot pass
-a quantity round a cycle of three primes for ever.  The evidence is a census of small
+This is open.  Section~\ref{sec:primes} proves it for two primes (with or without kept
+primes) and for three primes with at most three fractions, shows that it fails for three
+primes once kept primes are allowed, and reduces the three-prime case to
+Conjecture~\ref{conj:nocycle}.  The evidence is a census of small
 games (lowest terms, entries of each vector in $[-M,M]$, $19$ to $35$ starting vectors
 each, up to $400{,}000$ steps, a sequence counted as periodic when its tail has a short
 period):
@@ -527,13 +854,18 @@ search spaces; ``not seen periodic'' is a finite-horizon test, not a proof.  The
 rows are from a rerun with seed $1$.  An earlier run with an unrecorded seed gave $3$, $5$
 and $26$ in the last three rows; the four-fraction games of Example~\ref{ex:josephus} came
 from that run, and the game of Example~\ref{ex:mahler} occurs in both.  With kept
-primes allowed, one state prime suffices to hold a mode, and the analogous threshold
-would be expected to drop to three primes; we have not checked this.  For comparison,
+primes allowed the threshold is three primes (Theorems~\ref{thm:two}
+and~\ref{thm:keptthree}).  For comparison,
 Reinhardt~\cite{Reinhardt2008} proved that reachability is decidable for Petri nets with
 one inhibitor arc, a related ``one zero test'' boundary.
 
 Further open questions:
 \begin{itemize}
+\item Conjecture~\ref{conj:nocycle}, and whether consumer--generator games are periodic
+on any number of primes (no counterexample on four primes in the searches of
+Section~\ref{sec:checks});
+\item whether a kept-prime game on three primes can be unpredictable, rather than merely
+unbounded as in Theorem~\ref{thm:keptthree};
 \item the fewest primes for Theorem~\ref{thm:kept}(b) (the construction spends one prime
 per control state);
 \item whether the factor $S$ in Theorem~\ref{thm:exhaust} can be removed;
@@ -576,12 +908,40 @@ $480$ classes with a constant number of runs, $84$ with runs growing linearly in
 \item \texttt{exhaust.py}, \texttt{compile.py}: Examples~\ref{ex:collatz7}
 and~\ref{ex:conway23}.  \texttt{census.py}: the table of Section~\ref{sec:open}, rerun for
 this paper.
+\item \texttt{check\_primes.py} (version~1.1, independent of the programs below, seeded):
+for Theorem~\ref{thm:keptthree}, the runs of the first fraction from $2$ have lengths
+$6,24,\dots,393{,}216$ in $2.7\cdot10^6$ steps, the four-fraction version never uses
+$162/225$, and $(n+1,1,2)\mapsto(4n+1,1,2)$ in $5n$ steps for $n<300$; for
+Lemma~\ref{lem:mode}, $20{,}000$ random one-prime games have no two cycles with different
+words; for Theorem~\ref{thm:two}, $20{,}000$ random two-prime games with kept primes give
+$55{,}250$ infinite computations, all with a short tail period; for
+Conjecture~\ref{conj:nocycle}, $800$ hill-climbing searches over consumer--generator games
+($3$--$7$ consumers, entries $\le12$, modes computed exactly) aimed at the six strict
+inequalities of a cycle find none, the best satisfying five; for
+Corollary~\ref{cor:threefrac}, $4{,}500$ random games of the kind it covers give $16{,}755$
+infinite computations, all with a short tail period.
+\item \texttt{freegen.py}: consumer--generator games (generator entries $0$--$M$, so
+generators that leave a prime unchanged are included), each from the five starts $0$,
+$(7,7,7)$ and $23e_i$, with the tail-period test at $6{,}000$ and $600{,}000$ steps.  All
+$27^3\cdot63=1{,}240{,}029$ games with three consumers and $M=3$ pass, and on four primes all
+$81^2\cdot255=1{,}673{,}055$ with two consumers and $M=3$ (both rerun for this version);
+in the working notes' runs, $1{,}500{,}000$ random games each with four consumers ($M=4$)
+and six ($M=5$) on three primes, and four consumers ($M=3$) on four primes, also pass
+(\texttt{notes-outputs/}).  This is a finite test from five starts, not a proof.
+\item \texttt{modes3b.py}: signs of the six drifts in consumer--generator games with real
+requirements (the table quoted after Corollary~\ref{cor:threefrac}); \texttt{modes3c.py},
+\texttt{modes3d.py}, \texttt{modes3e.py}: the failed candidate orderings;
+\texttt{kept3.py}: the random search that found the game of
+Theorem~\ref{thm:keptthree}; \texttt{modecycle.py}: in $240{,}000$ random lowest-terms games on three primes ($4$, $6$,
+$8$, $10$ fractions, effects in $[-4,4]$, rerun for this version), Lemma~\ref{lem:mode}
+never fails, and none of the $38{,}339$ games whose three modes are all defined has a
+transfer cycle.
 \end{itemize}
 
 \subsection*{Machine-checked proofs}
-All results of this paper (Lemma~\ref{lem:down}, Theorems~\ref{thm:kept},
-\ref{thm:steps}, \ref{thm:gap} and~\ref{thm:exhaust}, Corollary~\ref{cor:long}) are
-formalised in Lean~4 with Mathlib (directory \texttt{lean/}), with no unproved steps and
+The results of Sections~\ref{sec:setting}--\ref{sec:exhaust} (Lemma~\ref{lem:down},
+Theorems~\ref{thm:kept}, \ref{thm:steps}, \ref{thm:gap} and~\ref{thm:exhaust},
+Corollary~\ref{cor:long}) are formalised in Lean~4 with Mathlib (directory \texttt{lean/}), with no unproved steps and
 no axioms beyond Lean's standard ones, except the claims about running time in
 Theorems~\ref{thm:kept}(a) and~\ref{thm:exhaust}, for which Lean has no cost model.  The formal statements differ from the text as
 follows.  Theorem~\ref{thm:steps} and Corollary~\ref{cor:long} take any upper bounds
@@ -603,6 +963,16 @@ $(1+C)^RB$.  Theorem~\ref{thm:kept}(b) is proved for the conventions stated in i
 with the bound $8T+9n+8m+16$, and the equality of the two clocks is proved for every game
 whose runs all end because their fraction stops applying.  Theorem~\ref{thm:exhaust} is
 proved with the explicit bound given in its proof.
+
+Of Section~\ref{sec:primes}, two results are formalised (version~1.1).
+Theorem~\ref{thm:keptthree} in full: the step $(n+1,1,2)\mapsto(4n+1,1,2)$ in $5n$ steps,
+the run of the first fraction of length $6\cdot4^k$ followed by the second fraction, that
+the game never halts, and that its sequence of fractions is not eventually periodic.  The
+core of Lemma~\ref{lem:mode}(c): if the computation of a one-prime lowest-terms game
+from $u+\delta$ never goes below $\delta$, then the computations from $u$ and $u+\delta$
+use the same fractions for ever and stay $\delta$ apart.  Theorem~\ref{thm:two},
+Theorem~\ref{thm:reduction}, Proposition~\ref{prop:nocycle} and
+Corollary~\ref{cor:threefrac} are proved by hand only.
 
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
